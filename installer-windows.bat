@@ -31,13 +31,22 @@ echo -^> Installation des bibliothèques (1 à 2 minutes)...
 .venv\Scripts\python -m pip install --quiet --upgrade pip || goto erreur
 .venv\Scripts\python -m pip install --quiet -r requirements.txt || goto erreur
 
-REM 3. Vérification : on lance les tests de chaque partie
+REM 3. Les gros fichiers qui ne sont pas sur GitHub (trop lourds) : on les télécharge
+REM    curl reprend là où il s'était arrêté si le téléchargement a été coupé (-C -)
+set "MODELE=rover\d1-Omni-2B-Q8_0.gguf"
+if exist "%MODELE%" goto modele_ok
+echo -^> Téléchargement du modèle IA d1-Omni-2B, 1,8 Go, quelques minutes...
+curl -L --fail -C - -o "%MODELE%.part" "https://huggingface.co/LiquidAI/d1-Omni-2B-GGUF/resolve/main/d1-Omni-2B-Q8_0.gguf" || goto erreur
+move /y "%MODELE%.part" "%MODELE%" >nul || goto erreur
+:modele_ok
+
+REM 4. Vérification : on lance les tests de chaque partie
 echo -^> Vérification...
 .venv\Scripts\python rover\test_fingers.py || goto erreur
 REM (ajouter ici les tests des prochaines parties)
 
 echo.
-echo [OK] Tout est installé.
+echo [OK] Tout est installé. Pour lancer : double-clic sur lancer-windows.bat
 pause
 exit /b 0
 

@@ -26,10 +26,20 @@ echo "→ Installation des bibliothèques (1 à 2 minutes)..."
 .venv/bin/pip install --quiet --upgrade pip
 .venv/bin/pip install --quiet -r requirements.txt
 
-# 4. Vérification : on lance les tests de chaque partie
+# 4. Les gros fichiers qui ne sont pas sur GitHub (trop lourds) : on les télécharge
+MODELE=rover/d1-Omni-2B-Q8_0.gguf
+if [ ! -f "$MODELE" ]; then
+  echo "→ Téléchargement du modèle IA d1-Omni-2B (1,8 Go, quelques minutes)..."
+  # -C - : si le téléchargement a été coupé, il reprend là où il s'était arrêté
+  curl -L --fail -C - --progress-bar -o "$MODELE.part" \
+    "https://huggingface.co/LiquidAI/d1-Omni-2B-GGUF/resolve/main/d1-Omni-2B-Q8_0.gguf"
+  mv "$MODELE.part" "$MODELE"
+fi
+
+# 5. Vérification : on lance les tests de chaque partie
 echo "→ Vérification..."
 .venv/bin/python rover/test_fingers.py
 # (ajouter ici les tests des prochaines parties)
 
 echo ""
-echo "✅ Tout est installé."
+echo "✅ Tout est installé. Pour lancer : ./lancer-mac.sh"
