@@ -1,0 +1,124 @@
+/* ----- Page ----- */
+body {
+  margin: 0 auto;
+  max-width: 900px;
+  padding: 24px;
+  background: #0b0b10;
+  color: #ddd;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+h1 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+#resume {
+  color: #999;
+}
+
+
+/* ----- Titre de chapitre + bouton à droite ----- */
+h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 32px 0 8px;
+  font-size: 15px;
+}
+
+
+/* ----- Tableaux : mêmes largeurs de colonnes pour tous les chapitres ----- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+th, td {
+  padding: 8px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid #222;
+}
+
+th {
+  color: #777;
+  font-size: 12px;
+  font-weight: normal;
+}
+
+/* Largeur de chaque colonne : Appareil | État | IP : port | bouton */
+th:nth-child(1) { width: 25%; }
+th:nth-child(2) { width: 18%; }
+th:nth-child(3) { width: 42%; }
+th:nth-child(4) { width: 15%; }
+
+/* Le bouton Redémarrer collé à droite, sans marge, comme le bouton du chapitre */
+td:last-child {
+  text-align: right;
+  padding-right: 0;
+}
+
+.ip {
+  font-family: monospace;
+}
+
+
+/* ----- Couleurs des états ----- */
+.en-ligne   { color: #5c5; }
+.hors-ligne { color: #e55; }
+.desactive  { color: #666; }
+
+.alerte {
+  display: block;
+  margin-top: 2px;
+  color: #eb3;
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+}
+
+
+/* ----- Boutons ----- */
+button {
+  width: 100px; /* même largeur pour tous les boutons */
+  padding: 4px 0;
+  background: #222;
+  color: #ddd;
+  border: 1px solid #444;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: #888;
+}
+
+/* Bouton pour couper tout un chapitre : rouge */
+.bouton-desactiver {
+  background: #5a1d1d;
+  border-color: #a33;
+  color: #fcc;
+  font-weight: 600;
+}
+
+.bouton-desactiver:hover {
+  background: #7a2525;
+  border-color: #e55;
+}
+
+/* Bouton pour rallumer un chapitre : vert */
+.bouton-activer {
+  background: #1d4a26;
+  border-color: #3a3;
+  color: #cfc;
+  font-weight: 600;
+}
+
+.bouton-activer:hover {
+  background: #266133;
+  border-color: #5c5;
+}
