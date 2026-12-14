@@ -4,5 +4,5 @@
 const CHAPITRES = ["Intro", "Chapitre 1", "Chapitre 2", "Chapitre 3", "Conclusion"];
 
 const APPAREILS = [
-  { nom: "Rover", chapitre: "Chapitre 2", connexion: "Bluetooth (relié au PC)" },
+  { nom: "Rover", chapitre: "Chapitre 2", connexion: "Bluetooth (relié au PC)", camera: true },
 ];

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Cosmogonie · Appareil</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Page d'un appareil : appareil.html?nom=Rover (on y arrive en cliquant sur son nom) -->
+  <p><a href="index.html">← Retour au dashboard</a></p>
+
+  <h1 id="titre"></h1>
+  <div class="fiche" id="fiche"></div>
+
+  <h2>Caméra</h2>
+  <img class="camera" id="camera" alt="Caméra du rover">
+  <p class="camera-eteinte" id="camera-eteinte">Caméra éteinte : lance le programme.</p>
+
+  <h2>Journal de l'appareil</h2>
+  <pre class="journal" id="journal-appareil"></pre>
+
+  <script src="donnees.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

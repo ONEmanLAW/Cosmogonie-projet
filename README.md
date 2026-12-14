@@ -12,7 +12,8 @@ Cosmogonie-projet/
 ├── requirements.txt           ← toutes les bibliothèques Python du projet
 │
 ├── dashboard/                 ← le site pour voir quels appareils sont connectés
-│   ├── index.html             ← la page (double-clic pour l'ouvrir)
+│   ├── index.html             ← la page principale : un tableau par chapitre + journal du serveur
+│   ├── appareil.html          ← la page d'un appareil : caméra en direct + son journal
 │   ├── style.css              ← les couleurs et la mise en page
 │   ├── script.js              ← ce qui affiche le tableau
 │   ├── donnees.js             ← la liste des appareils (pour l'instant : le rover)
@@ -59,7 +60,10 @@ La ligne se met à jour toute seule :
 - 🟡 **démarrage du programme…** puis **programme lancé, appareil pas encore connecté** : il cherche le rover en Bluetooth
 - 🟢 **en ligne · AVANCE** (ou TOURNE, VOLANT…) : tout marche
 
-Bouton **Arrêter** pour couper. Ce qu'affiche le programme du rover (et ses erreurs) apparaît dans le terminal du serveur.
+Bouton **Arrêter** pour couper.
+
+**Clique sur « Rover »** pour ouvrir sa page : la **caméra en direct** et son **journal** (ce qu'affiche le programme, et ses erreurs).
+Le **journal du serveur** est en bas de la page principale. Tout s'affiche aussi dans le terminal du serveur.
 Pour tout couper : **Ctrl+C** dans le terminal du serveur.
 
 Avant de lancer le rover :

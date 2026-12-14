@@ -1,5 +1,13 @@
+// Ce script sert aux 2 pages : index.html (le tableau) et appareil.html (la page d'un appareil).
+
 // Chapitres éteints depuis le dashboard
 const chapitresEteints = [];
+
+// Les journaux (logs) reçus du serveur : { "serveur": [...], "Rover": [...] }
+let journaux = {};
+
+// Sur appareil.html?nom=Rover : le nom de l'appareil affiché
+const NOM_PAGE = new URLSearchParams(location.search).get("nom");
 
 
 // Le texte de la colonne « État »
@@ -63,6 +71,7 @@ function allumerOuEteindre(chapitre) {
 function appliquerEtat(reponse) {
   const etats = reponse.appareils || {};
   const programmes = reponse.programmes || {};
+  journaux = reponse.journaux || {};
 
   for (const appareil of APPAREILS) {
     const etat = etats[appareil.nom];
@@ -85,7 +94,45 @@ function lireEtat() {
 }
 
 
+// Affiche un journal dans sa zone. Reste collé en bas, sauf si on a remonté pour lire.
+function afficherJournal(id, lignes) {
+  const zone = document.getElementById(id);
+  if (!zone) return;
+  const etaitEnBas = zone.scrollTop + zone.clientHeight >= zone.scrollHeight - 5;
+  zone.textContent = (lignes || []).join("\n") || "(rien pour l'instant)";
+  if (etaitEnBas) zone.scrollTop = zone.scrollHeight;
+}
+
+
 function afficher() {
+  if (document.getElementById("chapitres")) afficherTableau();
+  if (document.getElementById("fiche")) afficherAppareil();
+  afficherJournal("journal-serveur", journaux.serveur);
+  afficherJournal("journal-appareil", journaux[NOM_PAGE]);
+}
+
+
+// La page d'un appareil : état, bouton, caméra
+function afficherAppareil() {
+  const appareil = APPAREILS.find(a => a.nom === NOM_PAGE);
+  if (!appareil) {
+    document.getElementById("titre").textContent = "Appareil inconnu : " + NOM_PAGE;
+    return;
+  }
+  document.getElementById("titre").textContent = appareil.nom;
+  document.getElementById("fiche").innerHTML = etatAppareil(appareil) + " " + boutonAppareil(appareil);
+
+  // La caméra : visible seulement quand le programme tourne
+  const camera = document.getElementById("camera");
+  const allumee = appareil.camera && (appareil.programmeTourne || appareil.envoieDesMessages);
+  if (allumee && !camera.src) camera.src = "/camera?nom=" + encodeURIComponent(appareil.nom);
+  camera.hidden = !allumee;
+  document.getElementById("camera-eteinte").hidden = allumee;
+}
+
+
+// La page principale : un tableau par chapitre
+function afficherTableau() {
   const enLigne = APPAREILS.filter(a => a.connecte).length;
   document.getElementById("resume").textContent = enLigne + " / " + APPAREILS.length + " appareils en ligne";
 
@@ -106,7 +153,7 @@ function afficher() {
     html += "<table><tr><th>Appareil</th><th>État</th><th>Connexion</th><th></th></tr>";
     for (const appareil of appareils) {
       html += "<tr>";
-      html += "<td>" + appareil.nom + "</td>";
+      html += '<td><a href="appareil.html?nom=' + encodeURIComponent(appareil.nom) + '">' + appareil.nom + "</a></td>";
       html += "<td>" + etatAppareil(appareil) + "</td>";
       html += "<td>" + appareil.connexion + "</td>";
       html += "<td>" + boutonAppareil(appareil) + "</td>";

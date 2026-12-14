@@ -1,6 +1,7 @@
 """Caméra -> pilotage du rover.
 2 mains = volant (avance, incline pour tourner). 1 main : 5 doigts = tourne, 2 = avance, 1 = recule. Sinon STOP.
 Lancer depuis la racine du projet : .venv/bin/python rover/main.py [numéro_caméra]   (q pour quitter)
+Avec --sans-fenetre (c'est ce que fait le dashboard) : pas de fenêtre caméra, l'image se voit sur le dashboard.
 """
 import os, sys, time, math, json, threading, urllib.request
 import cv2
@@ -29,28 +30,50 @@ def steer(left, right):
     return angle, (1, min(l, 255), 1, min(r, 255))
 
 
-DASHBOARD = "http://localhost:8000/etat"
+DASHBOARD = "http://127.0.0.1:8000"
 NOM_DASHBOARD = "Rover"  # doit être le même nom que dans dashboard/donnees.js
+derniere_image = None    # la dernière image filmée (avec les dessins), envoyée au dashboard
+
+
+def envoyer(chemin, donnees, type_contenu):
+    """Envoie des données au dashboard. S'il n'est pas lancé, on ignore : le rover marche quand même."""
+    requete = urllib.request.Request(DASHBOARD + chemin, data=donnees, headers={"Content-Type": type_contenu})
+    try:
+        urllib.request.urlopen(requete, timeout=0.5)
+    except OSError:
+        pass
 
 
 def prevenir_dashboard(rover):
-    """Toutes les secondes, envoie l'état du rover au dashboard. Si le dashboard n'est pas lancé, on ignore."""
+    """Toutes les secondes, envoie l'état du rover au dashboard."""
     while True:
         mouvement = "VOLANT" if isinstance(rover.move, tuple) else rover.move  # tuple = ordre moteurs du volant
-        donnees = json.dumps({"nom": NOM_DASHBOARD, "connecte": rover.connected, "mouvement": mouvement}).encode()
-        requete = urllib.request.Request(DASHBOARD, data=donnees, headers={"Content-Type": "application/json"})
-        try:
-            urllib.request.urlopen(requete, timeout=0.5)
-        except OSError:
-            pass
+        etat = {"nom": NOM_DASHBOARD, "connecte": rover.connected, "mouvement": mouvement}
+        envoyer("/etat", json.dumps(etat).encode(), "application/json")
         time.sleep(1)
 
 
+def envoyer_images():
+    """Environ 10 fois par seconde, envoie la dernière image de la caméra au dashboard."""
+    deja_envoyee = None
+    while True:
+        image = derniere_image
+        if image is not None and image is not deja_envoyee:
+            _, jpeg = cv2.imencode(".jpg", image, [cv2.IMWRITE_JPEG_QUALITY, 70])
+            envoyer("/image?nom=" + NOM_DASHBOARD, jpeg.tobytes(), "image/jpeg")
+            deja_envoyee = image
+        time.sleep(0.1)
+
+
 def main():
+    global derniere_image
     from rover import Rover  # importé ici pour que test_fingers.py n'ait pas besoin du Bluetooth
     rover = Rover()
     threading.Thread(target=prevenir_dashboard, args=(rover,), daemon=True).start()
-    index = int(sys.argv[1]) if len(sys.argv) > 1 else 0
+    threading.Thread(target=envoyer_images, daemon=True).start()
+    fenetre = "--sans-fenetre" not in sys.argv
+    arguments = [a for a in sys.argv[1:] if a != "--sans-fenetre"]
+    index = int(arguments[0]) if arguments else 0
     cam = cv2.VideoCapture(index)
     for _ in range(15):  # la 1re fois, macOS demande l'autorisation : on attend la réponse
         if cam.isOpened():
@@ -98,9 +121,11 @@ def main():
                     cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2)
         cv2.putText(frame, label, (20, 50),
                     cv2.FONT_HERSHEY_SIMPLEX, 1.3, (0, 0, 255) if move == "STOP" else (0, 200, 0), 3)
-        cv2.imshow("testCamerea", frame)
-        if cv2.waitKey(1) & 0xFF == ord("q"):
-            break
+        derniere_image = frame
+        if fenetre:
+            cv2.imshow("testCamerea", frame)
+            if cv2.waitKey(1) & 0xFF == ord("q"):
+                break
     rover.move = "STOP"
     time.sleep(0.3)  # laisse partir l'ordre « stop » avant de quitter
     cam.release()
