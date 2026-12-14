@@ -13,11 +13,12 @@ function etatAppareil(appareil) {
 }
 
 
-function alerteIp(appareil) {
-  if (appareil.ip !== appareil.ipAttendue) {
-    return ' <span class="alerte">IP changée (avant : ' + appareil.ipAttendue + ')</span>';
+// Affiche une valeur en rouge si elle n'est pas celle du serveur
+function comparer(valeur, valeurDuServeur) {
+  if (valeur === valeurDuServeur) {
+    return '<span class="bon">' + valeur + "</span>";
   }
-  return "";
+  return '<span class="mauvais">' + valeur + "</span>";
 }
 
 
@@ -39,7 +40,14 @@ function allumerOuEteindre(chapitre) {
 
 function afficher() {
   const enLigne = APPAREILS.filter(a => a.connecte).length;
-  document.getElementById("resume").textContent = enLigne + " / " + APPAREILS.length + " appareils en ligne";
+  const surLeBonServeur = APPAREILS.filter(a => a.serveurIp === SERVEUR.ip && a.serveurPort === SERVEUR.port).length;
+
+  document.getElementById("serveur").innerHTML =
+    'Serveur : <span class="ip">' + SERVEUR.ip + '</span> port <span class="port">' + SERVEUR.port + "</span>";
+
+  document.getElementById("resume").innerHTML =
+    enLigne + " / " + APPAREILS.length + " appareils en ligne<br>" +
+    comparer(surLeBonServeur, APPAREILS.length) + " / " + APPAREILS.length + " appareils sur le bon serveur";
 
   let html = "";
 
@@ -54,7 +62,7 @@ function afficher() {
     }
     html += "</h2>";
 
-    html += "<table><tr><th>Appareil</th><th>État</th><th>IP : port</th><th></th></tr>";
+    html += "<table><tr><th>Appareil</th><th>État</th><th>IP du serveur</th><th>Port du serveur</th><th></th></tr>";
 
     for (const appareil of APPAREILS) {
       if (appareil.chapitre !== chapitre) continue;
@@ -62,7 +70,8 @@ function afficher() {
       html += "<tr>";
       html += "<td>" + appareil.nom + "</td>";
       html += "<td>" + etatAppareil(appareil) + "</td>";
-      html += '<td class="ip">' + appareil.ip + ":" + appareil.port + alerteIp(appareil) + "</td>";
+      html += '<td class="ip">' + comparer(appareil.serveurIp, SERVEUR.ip) + "</td>";
+      html += '<td class="port">' + comparer(appareil.serveurPort, SERVEUR.port) + "</td>";
       html += '<td><button onclick="redemarrer(\'' + appareil.nom + '\')">Redémarrer</button></td>';
       html += "</tr>";
     }
