@@ -153,7 +153,8 @@ function afficherTableau() {
     html += "<table><tr><th>Appareil</th><th>État</th><th>Connexion</th><th></th></tr>";
     for (const appareil of appareils) {
       html += "<tr>";
-      html += '<td><a href="appareil.html?nom=' + encodeURIComponent(appareil.nom) + '">' + appareil.nom + "</a></td>";
+      html += '<td><a href="appareil.html?nom=' + encodeURIComponent(appareil.nom) + '">' + appareil.nom +
+              ' <span class="indice">caméra et journal →</span></a></td>';
       html += "<td>" + etatAppareil(appareil) + "</td>";
       html += "<td>" + appareil.connexion + "</td>";
       html += "<td>" + boutonAppareil(appareil) + "</td>";

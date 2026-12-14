@@ -51,8 +51,8 @@ th {
 }
 
 /* Largeur de chaque colonne : Appareil | État | Connexion | bouton */
-th:nth-child(1) { width: 20%; }
-th:nth-child(2) { width: 40%; }
+th:nth-child(1) { width: 30%; }
+th:nth-child(2) { width: 30%; }
 th:nth-child(3) { width: 25%; }
 th:nth-child(4) { width: 15%; }
 
@@ -119,6 +119,12 @@ a {
   color: #8ab4ff;
 }
 
+/* Petit texte gris à côté du nom d'un appareil : « caméra et journal → » */
+.indice {
+  color: #777;
+  font-size: 12px;
+}
+
 
 /* ----- Journaux (logs) : texte brut, fond noir, défile ----- */
 .journal {
@@ -135,27 +141,85 @@ a {
 }
 
 
-/* ----- Page d'un appareil ----- */
+/* ----- Page d'un appareil : tient dans l'écran, sans défiler ----- */
+.page-appareil {
+  box-sizing: border-box;
+  max-width: 1400px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* La ligne du haut : ← Dashboard | Rover | ● en ligne [Arrêter] */
+.entete {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.entete h1 {
+  margin: 0;
+}
+
 .fiche {
   display: flex;
   align-items: center;
   gap: 16px;
+  margin-left: auto; /* état + bouton collés à droite */
 }
 
+/* Caméra (plus large) à gauche, journal à droite, sur toute la hauteur qui reste */
+.vue-appareil {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 20px;
+}
+
+.vue-appareil section {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.vue-appareil h2 {
+  margin: 0 0 8px;
+}
+
+/* Caméra allumée ou éteinte : la même case, qui remplit la place */
 .camera {
-  display: block;
+  box-sizing: border-box;
+  flex: 1;
+  min-height: 0;
   width: 100%;
+  margin: 0;
+  object-fit: contain; /* l'image entière, sans être déformée */
+  background: #000;
   border: 1px solid #222;
   border-radius: 4px;
-  background: #000;
 }
 
 .camera-eteinte {
-  padding: 40px;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: #666;
-  border: 1px dashed #333;
-  border-radius: 4px;
+  border-style: dashed;
+}
+
+.vue-appareil .journal {
+  flex: 1;
+  height: auto;
+}
+
+/* Petit écran : l'un sous l'autre */
+@media (max-width: 800px) {
+  .page-appareil { height: auto; }
+  .vue-appareil { grid-template-columns: 1fr; }
+  .camera { aspect-ratio: 4 / 3; flex: none; }
+  .vue-appareil .journal { height: 250px; flex: none; }
 }
 
 /* Un élément caché par le script reste caché, même s'il a un style display */

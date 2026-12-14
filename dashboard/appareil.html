@@ -5,19 +5,29 @@
   <title>Cosmogonie · Appareil</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="page-appareil">
   <!-- Page d'un appareil : appareil.html?nom=Rover (on y arrive en cliquant sur son nom) -->
-  <p><a href="index.html">← Retour au dashboard</a></p>
 
-  <h1 id="titre"></h1>
-  <div class="fiche" id="fiche"></div>
+  <!-- En haut, sur une seule ligne : retour, nom, état, bouton -->
+  <header class="entete">
+    <a href="index.html">← Dashboard</a>
+    <h1 id="titre"></h1>
+    <div class="fiche" id="fiche"></div>
+  </header>
 
-  <h2>Caméra</h2>
-  <img class="camera" id="camera" alt="Caméra du rover">
-  <p class="camera-eteinte" id="camera-eteinte">Caméra éteinte : lance le programme.</p>
+  <!-- En dessous : caméra à gauche, journal à droite, sans avoir à défiler -->
+  <main class="vue-appareil">
+    <section>
+      <h2>Caméra</h2>
+      <img class="camera" id="camera" alt="Caméra du rover">
+      <p class="camera camera-eteinte" id="camera-eteinte">Caméra éteinte : clique sur Lancer.</p>
+    </section>
 
-  <h2>Journal de l'appareil</h2>
-  <pre class="journal" id="journal-appareil"></pre>
+    <section>
+      <h2>Journal</h2>
+      <pre class="journal" id="journal-appareil"></pre>
+    </section>
+  </main>
 
   <script src="donnees.js"></script>
   <script src="script.js"></script>

@@ -158,6 +158,10 @@ class Gestionnaire(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(corps)
 
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")  # le navigateur recharge toujours la dernière version des fichiers
+        super().end_headers()
+
     def log_message(self, *args):
         pass  # sinon chaque requête s'affiche dans le terminal
 
