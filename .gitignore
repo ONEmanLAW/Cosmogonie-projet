@@ -1,0 +1,11 @@
+# Modèles IA trop gros pour GitHub (limite 100 Mo) : à télécharger, voir README.md
+*.gguf
+
+# Environnements Python
+.venv/
+venv/
+__pycache__/
+
+# Fichiers système / éditeur
+.DS_Store
+.vscode/
