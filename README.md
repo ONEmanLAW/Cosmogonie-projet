@@ -15,13 +15,13 @@ cd Cosmogonie-projet
 
 | 🍎 Mac | 🪟 Windows |
 |---|---|
-| `./installer-mac.sh` | double-clic sur `installer-windows.bat` |
+| `./installer-mac.sh` | `.\installer-windows.bat` (ou double-clic dessus) |
 
 **3. Lancer** (à chaque fois)
 
 | 🍎 Mac | 🪟 Windows |
 |---|---|
-| `./lancer-mac.sh` | double-clic sur `lancer-windows.bat` |
+| `./lancer-mac.sh` | `.\lancer-windows.bat` (ou double-clic dessus) |
 
 Le dashboard s'ouvre dans le navigateur (http://localhost:8000). Tout le reste se fait dessus.
 Pour arrêter : **Ctrl+C** dans le terminal (ou fermer la fenêtre).
