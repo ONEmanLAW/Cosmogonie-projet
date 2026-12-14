@@ -1,0 +1,48 @@
+@echo off
+chcp 65001 >nul
+REM Installe tout ce qu'il faut pour le projet (Windows).
+REM Double-clic sur installer-windows.bat (ou dans un terminal, à la racine du projet)
+REM On peut le relancer sans risque, il ne refait que ce qui manque.
+
+cd /d "%~dp0"
+
+REM 1. Python 3.11
+py -3.11 --version >nul 2>&1
+if errorlevel 1 (
+  echo -^> Installation de Python 3.11...
+  winget install -e --id Python.Python.3.11 --accept-package-agreements --accept-source-agreements
+  if errorlevel 1 (
+    echo.
+    echo [ERREUR] Impossible d'installer Python automatiquement.
+    echo Installe Python 3.11 depuis https://www.python.org/downloads/ puis relance installer-windows.bat
+    pause
+    exit /b 1
+  )
+  echo.
+  echo Python 3.11 est installé. Ferme cette fenêtre et relance installer-windows.bat pour finir.
+  pause
+  exit /b 0
+)
+
+REM 2. L environnement Python du projet (dossier .venv) et les bibliothèques de requirements.txt
+echo -^> Création de l'environnement Python dans .venv...
+py -3.11 -m venv .venv || goto erreur
+echo -^> Installation des bibliothèques (1 à 2 minutes)...
+.venv\Scripts\python -m pip install --quiet --upgrade pip || goto erreur
+.venv\Scripts\python -m pip install --quiet -r requirements.txt || goto erreur
+
+REM 3. Vérification : on lance les tests de chaque partie
+echo -^> Vérification...
+.venv\Scripts\python rover\test_fingers.py || goto erreur
+REM (ajouter ici les tests des prochaines parties)
+
+echo.
+echo [OK] Tout est installé.
+pause
+exit /b 0
+
+:erreur
+echo.
+echo [ERREUR] L'installation a échoué : lis le message au-dessus.
+pause
+exit /b 1

@@ -1,3 +1,0 @@
-opencv-python   # caméra + fenêtre d'affichage
-mediapipe       # détection des mains
-bleak           # Bluetooth vers le rover

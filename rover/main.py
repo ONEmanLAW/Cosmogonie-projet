@@ -1,8 +1,8 @@
 """Caméra -> pilotage du rover.
 2 mains = volant (avance, incline pour tourner). 1 main : 5 doigts = tourne, 2 = avance, 1 = recule. Sinon STOP.
-Lancer : .venv/bin/python main.py [numéro_caméra]   (q pour quitter)
+Lancer depuis la racine du projet : .venv/bin/python rover/main.py [numéro_caméra]   (q pour quitter)
 """
-import sys, time, math
+import os, sys, time, math
 import cv2
 import mediapipe as mp
 from mediapipe.tasks.python import BaseOptions, vision
@@ -41,9 +41,9 @@ def main():
         time.sleep(1)
         cam = cv2.VideoCapture(index)
     if not cam.isOpened():
-        sys.exit("Caméra introuvable : essaie un autre numéro (python main.py 1) et autorise la caméra pour le Terminal.")
+        sys.exit("Caméra introuvable : essaie un autre numéro (python rover/main.py 1) et autorise la caméra pour le Terminal.")
     detector = vision.HandLandmarker.create_from_options(vision.HandLandmarkerOptions(
-        base_options=BaseOptions(model_asset_path="hand_landmarker.task"),
+        base_options=BaseOptions(model_asset_path=os.path.join(os.path.dirname(__file__), "hand_landmarker.task")),
         running_mode=vision.RunningMode.VIDEO, num_hands=2))
     t0, move, misses = time.time(), None, 0
     while True:
@@ -51,7 +51,7 @@ def main():
         if not ok:  # la caméra met parfois quelques secondes à envoyer sa 1re image
             misses += 1
             if misses > 100:
-                sys.exit("La caméra n'envoie pas d'image : essaie un autre numéro (python main.py 1).")
+                sys.exit("La caméra n'envoie pas d'image : essaie un autre numéro (python rover/main.py 1).")
             time.sleep(0.05)
             continue
         misses = 0

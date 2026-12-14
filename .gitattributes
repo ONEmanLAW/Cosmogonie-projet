@@ -1,0 +1,4 @@
+# Windows a besoin de fins de ligne CRLF pour les .bat (sinon les "goto" plantent),
+# le Mac / Linux de LF pour les .sh.
+*.bat text eol=crlf
+*.sh  text eol=lf

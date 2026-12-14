@@ -1,0 +1,7 @@
+# Toutes les bibliothèques Python du projet.
+# Ajouter une ligne par bibliothèque, puis relancer le script d'installation.
+
+# --- rover ---
+opencv-python   # caméra + fenêtre d'affichage
+mediapipe       # détection des mains
+bleak           # Bluetooth vers le rover
