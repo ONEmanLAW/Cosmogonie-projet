@@ -2,7 +2,7 @@
 2 mains = volant (avance, incline pour tourner). 1 main : 5 doigts = tourne, 2 = avance, 1 = recule. Sinon STOP.
 Lancer depuis la racine du projet : .venv/bin/python rover/main.py [numéro_caméra]   (q pour quitter)
 """
-import os, sys, time, math
+import os, sys, time, math, json, threading, urllib.request
 import cv2
 import mediapipe as mp
 from mediapipe.tasks.python import BaseOptions, vision
@@ -29,9 +29,27 @@ def steer(left, right):
     return angle, (1, min(l, 255), 1, min(r, 255))
 
 
+DASHBOARD = "http://localhost:8000/etat"
+NOM_DASHBOARD = "Rover"  # doit être le même nom que dans dashboard/donnees.js
+
+
+def prevenir_dashboard(rover):
+    """Toutes les secondes, envoie l'état du rover au dashboard. Si le dashboard n'est pas lancé, on ignore."""
+    while True:
+        mouvement = "VOLANT" if isinstance(rover.move, tuple) else rover.move  # tuple = ordre moteurs du volant
+        donnees = json.dumps({"nom": NOM_DASHBOARD, "connecte": rover.connected, "mouvement": mouvement}).encode()
+        requete = urllib.request.Request(DASHBOARD, data=donnees, headers={"Content-Type": "application/json"})
+        try:
+            urllib.request.urlopen(requete, timeout=0.5)
+        except OSError:
+            pass
+        time.sleep(1)
+
+
 def main():
     from rover import Rover  # importé ici pour que test_fingers.py n'ait pas besoin du Bluetooth
     rover = Rover()
+    threading.Thread(target=prevenir_dashboard, args=(rover,), daemon=True).start()
     index = int(sys.argv[1]) if len(sys.argv) > 1 else 0
     cam = cv2.VideoCapture(index)
     for _ in range(15):  # la 1re fois, macOS demande l'autorisation : on attend la réponse

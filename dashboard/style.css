@@ -14,16 +14,6 @@ h1 {
   font-weight: 600;
 }
 
-/* La ligne du serveur central, bien visible */
-#serveur {
-  display: inline-block;
-  margin-bottom: 12px;
-  padding: 8px 14px;
-  border: 1px solid #444;
-  border-radius: 6px;
-  font-size: 16px;
-}
-
 #resume {
   color: #999;
   line-height: 1.6;
@@ -60,28 +50,16 @@ th {
   font-weight: normal;
 }
 
-/* Largeur de chaque colonne : Appareil | État | Adresse IP | Port | bouton */
-th:nth-child(1) { width: 24%; }
-th:nth-child(2) { width: 16%; }
-th:nth-child(3) { width: 33%; }
-th:nth-child(4) { width: 12%; }
-th:nth-child(5) { width: 15%; }
+/* Largeur de chaque colonne : Appareil | État | Connexion | bouton */
+th:nth-child(1) { width: 20%; }
+th:nth-child(2) { width: 40%; }
+th:nth-child(3) { width: 25%; }
+th:nth-child(4) { width: 15%; }
 
-/* Le bouton Redémarrer collé à droite, sans marge, comme le bouton du chapitre */
+/* Le bouton de la ligne collé à droite, comme le bouton du chapitre */
 td:last-child {
   text-align: right;
   padding-right: 0;
-}
-
-/* IP en blanc, port en bleu : impossible de les confondre */
-.ip {
-  font-family: monospace;
-  color: #fff;
-}
-
-.port {
-  font-family: monospace;
-  color: #6af;
 }
 
 
@@ -89,9 +67,7 @@ td:last-child {
 .en-ligne   { color: #5c5; }
 .hors-ligne { color: #e55; }
 .desactive  { color: #666; }
-
-/* Serveur différent de celui prévu : rouge et gras */
-.mauvais { color: #e55; font-weight: 700; }
+.attention  { color: #eb3; }
 
 
 /* ----- Boutons ----- */
@@ -111,7 +87,7 @@ button:hover {
   border-color: #888;
 }
 
-/* Bouton pour couper tout un chapitre : rouge */
+/* Bouton rouge : Désactiver / Arrêter */
 .bouton-desactiver {
   background: #5a1d1d;
   border-color: #a33;
@@ -124,7 +100,7 @@ button:hover {
   border-color: #e55;
 }
 
-/* Bouton pour rallumer un chapitre : vert */
+/* Bouton vert : Activer / Lancer */
 .bouton-activer {
   background: #1d4a26;
   border-color: #3a3;

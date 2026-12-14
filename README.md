@@ -15,7 +15,8 @@ Cosmogonie-projet/
 │   ├── index.html             ← la page (double-clic pour l'ouvrir)
 │   ├── style.css              ← les couleurs et la mise en page
 │   ├── script.js              ← ce qui affiche le tableau
-│   └── donnees.js             ← la liste des appareils (fausses données pour l'instant)
+│   ├── donnees.js             ← la liste des appareils (pour l'instant : le rover)
+│   └── serveur.py             ← reçoit l'état des appareils et l'affiche en direct
 │
 └── rover/                     ← pilotage du rover par gestes devant la caméra
     ├── main.py                ← le programme à lancer : caméra → gestes → rover
@@ -44,20 +45,29 @@ cd Cosmogonie-projet
 
 ## Lancer
 
-Toujours depuis la racine du projet (`Cosmogonie-projet/`).
-
-**Le rover**
+**1. Lance le serveur** (dans un terminal, à la racine du projet `Cosmogonie-projet/`) :
 
 | 🍎 Mac | 🪟 Windows |
 |---|---|
-| `.venv/bin/python rover/main.py` | `.venv\Scripts\python rover\main.py` |
+| `.venv/bin/python dashboard/serveur.py` | `.venv\Scripts\python dashboard\serveur.py` |
 
-- Allume le rover avant, et vérifie qu'il n'est **pas** connecté à l'appli Sphero.
+**2. Ouvre http://localhost:8000** dans ton navigateur.
+
+**3. Tout le reste se fait sur le dashboard** : bouton **Lancer** sur la ligne du rover.
+La ligne se met à jour toute seule :
+- 🔴 **programme pas lancé**
+- 🟡 **démarrage du programme…** puis **programme lancé, appareil pas encore connecté** : il cherche le rover en Bluetooth
+- 🟢 **en ligne · AVANCE** (ou TOURNE, VOLANT…) : tout marche
+
+Bouton **Arrêter** pour couper. Ce qu'affiche le programme du rover (et ses erreurs) apparaît dans le terminal du serveur.
+Pour tout couper : **Ctrl+C** dans le terminal du serveur.
+
+Avant de lancer le rover :
+- Allume-le, et vérifie qu'il n'est **pas** connecté à l'appli Sphero.
 - Autorise la **caméra** et le **Bluetooth** si l'ordi le demande.
-- Pour quitter : touche **q** dans la fenêtre de la caméra.
-- Mauvaise caméra ? Ajoute `1` à la fin : `rover/main.py 1`.
+- Mauvaise caméra ? Change le numéro de caméra (`"0"`) dans `PROGRAMMES`, en haut de `dashboard/serveur.py`.
 
-**Le dashboard** : double-clic sur `dashboard/index.html`.
+**Sans le dashboard** (pour déboguer) : `.venv/bin/python rover/main.py` (Windows : `.venv\Scripts\python rover\main.py`), touche **q** pour quitter.
 
 ## Ajouter une nouvelle partie au projet
 
