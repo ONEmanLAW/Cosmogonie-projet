@@ -7,6 +7,7 @@ import os, sys, time, math, json, threading, urllib.request
 import cv2
 import mediapipe as mp
 from mediapipe.tasks.python import BaseOptions, vision
+import blague  # BLAGUE : à enlever (voir rover/blague.py)
 
 GESTES = {5: "TOURNE", 2: "AVANCE", 1: "RECULE"}  # nombre de doigts -> mouvement (le reste = STOP)
 VOLANT_SPEED, VOLANT_MAX_DEG, DEAD_DEG = 120, 45, 8  # vitesse, inclinaison pour virage max, zone morte
@@ -101,6 +102,7 @@ def main():
         res = detector.detect_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb), int((time.time() - t0) * 1000))
         h, w = frame.shape[:2]
         hands = [[(p.x, p.y) for p in hand] for hand in res.hand_landmarks]
+        blague.parler_si_dix_doigts(sum(count_fingers(lm) for lm in hands))  # BLAGUE : à enlever
         for lm in hands:
             for x, y in lm:
                 cv2.circle(frame, (int(x * w), int(y * h)), 4, (0, 255, 255), -1)

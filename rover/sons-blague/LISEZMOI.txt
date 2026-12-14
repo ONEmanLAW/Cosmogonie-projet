@@ -1,0 +1,13 @@
+Les sons joués quand on montre 10 doigts (un au hasard).
+
+Les 5 .mp3 actuels sont générés avec la voix « Yves » de Microsoft (outil gratuit edge-tts),
+écrits « à l'accent » (« mèreu », « Bangueu »...). Ce n'est pas un vrai accent du Sud :
+aucune voix de synthèse gratuite n'en a. Pour un vrai accent, remplacer ces fichiers
+par des enregistrements (app Dictaphone du Mac, .m4a ça marche).
+
+Les 5 phrases :
+1. Oh fan de chichourle ! Dix doigts ! Tu veux me faire un pastis ou quoi, peuchère ?
+2. Bonne mère ! Regarde-moi ce rover, il va plus vite que le mistral, hein !
+3. Ohhh pétard ! C'est le Big Bang, et moi j'ai même pas fini ma pétanque !
+4. Té ! Range-moi ces mains, tu vas nous fendre la tirelire, collègue !
+5. Allez, zou ! On se calme, on est dans le Sud ici, on n'est pas pressés, hé !
