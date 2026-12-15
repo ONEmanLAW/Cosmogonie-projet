@@ -1,8 +1,5 @@
 // Ce script sert aux 2 pages : index.html (le tableau) et appareil.html (la page d'un appareil).
 
-// Chapitres éteints depuis le dashboard
-const chapitresEteints = [];
-
 // Les journaux (logs) reçus du serveur : { "serveur": [...], "Rover": [...] }
 let journaux = {};
 
@@ -12,9 +9,6 @@ const NOM_PAGE = new URLSearchParams(location.search).get("nom");
 
 // Le texte de la colonne « État »
 function etatAppareil(appareil) {
-  if (chapitresEteints.includes(appareil.chapitre)) {
-    return '<span class="desactive">désactivé</span>';
-  }
   if (appareil.programmeTourne && !appareil.envoieDesMessages) {
     return '<span class="attention">● démarrage du programme…</span>';
   }
@@ -30,7 +24,7 @@ function etatAppareil(appareil) {
 
 // Le bouton de la ligne : Lancer (vert) ou Arrêter (rouge)
 function boutonAppareil(appareil) {
-  if (!appareil.aUnProgramme || chapitresEteints.includes(appareil.chapitre)) {
+  if (!appareil.aUnProgramme) {
     return "";
   }
   if (appareil.programmeTourne || appareil.envoieDesMessages) {
@@ -47,22 +41,6 @@ function commande(action, nom) {
     headers: { "Content-Type": "application/json", "X-Cosmogonie": "1" },
     body: JSON.stringify({ nom: nom }),
   }).then(lireEtat);
-}
-
-
-// Désactiver un chapitre arrête aussi les programmes de ses appareils
-function allumerOuEteindre(chapitre) {
-  if (chapitresEteints.includes(chapitre)) {
-    chapitresEteints.splice(chapitresEteints.indexOf(chapitre), 1);
-  } else {
-    chapitresEteints.push(chapitre);
-    for (const appareil of APPAREILS) {
-      if (appareil.chapitre === chapitre && appareil.aUnProgramme) {
-        commande("/arreter", appareil.nom);
-      }
-    }
-  }
-  afficher();
 }
 
 
@@ -105,7 +83,7 @@ function afficherJournal(id, lignes) {
 
 
 function afficher() {
-  if (document.getElementById("chapitres")) afficherTableau();
+  if (document.getElementById("appareils")) afficherListe();
   if (document.getElementById("fiche")) afficherAppareil();
   afficherJournal("journal-serveur", journaux.serveur);
   afficherJournal("journal-appareil", journaux[NOM_PAGE]);
@@ -131,39 +109,20 @@ function afficherAppareil() {
 }
 
 
-// La page principale : un tableau par chapitre
-function afficherTableau() {
+// La page principale : une carte par appareil
+function afficherListe() {
   const enLigne = APPAREILS.filter(a => a.connecte).length;
-  document.getElementById("resume").textContent = enLigne + " / " + APPAREILS.length + " appareils en ligne";
+  document.getElementById("resume").textContent = enLigne + " / " + APPAREILS.length + " en ligne";
 
   let html = "";
-
-  for (const chapitre of CHAPITRES) {
-    const appareils = APPAREILS.filter(a => a.chapitre === chapitre);
-    if (appareils.length === 0) continue;  // pas d'appareil dans ce chapitre pour l'instant
-
-    html += "<h2>" + chapitre;
-    if (chapitresEteints.includes(chapitre)) {
-      html += ' <button class="bouton-activer" onclick="allumerOuEteindre(\'' + chapitre + '\')">Activer</button>';
-    } else {
-      html += ' <button class="bouton-desactiver" onclick="allumerOuEteindre(\'' + chapitre + '\')">Désactiver</button>';
-    }
-    html += "</h2>";
-
-    html += "<table><tr><th>Appareil</th><th>État</th><th>Connexion</th><th></th></tr>";
-    for (const appareil of appareils) {
-      html += "<tr>";
-      html += '<td><a href="appareil.html?nom=' + encodeURIComponent(appareil.nom) + '">' + appareil.nom +
-              ' <span class="indice">caméra et journal →</span></a></td>';
-      html += "<td>" + etatAppareil(appareil) + "</td>";
-      html += "<td>" + appareil.connexion + "</td>";
-      html += "<td>" + boutonAppareil(appareil) + "</td>";
-      html += "</tr>";
-    }
-    html += "</table>";
+  for (const appareil of APPAREILS) {
+    html += '<div class="carte">';
+    html += '<a class="nom" href="appareil.html?nom=' + encodeURIComponent(appareil.nom) + '">' + appareil.nom + ' →</a>';
+    html += '<div class="details">' + etatAppareil(appareil) + '<br><span class="gris">' + appareil.connexion + '</span></div>';
+    html += boutonAppareil(appareil);
+    html += "</div>";
   }
-
-  document.getElementById("chapitres").innerHTML = html;
+  document.getElementById("appareils").innerHTML = html;
 }
 
 

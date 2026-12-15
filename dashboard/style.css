@@ -14,59 +14,54 @@ h1 {
   font-weight: 600;
 }
 
-#resume {
-  color: #999;
-  line-height: 1.6;
-}
-
-
-/* ----- Titre de chapitre + bouton à droite ----- */
-h2 {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 32px 0 8px;
-  font-size: 15px;
-}
-
-
-/* ----- Tableaux : mêmes largeurs de colonnes pour tous les chapitres ----- */
-table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-}
-
-th, td {
-  padding: 8px;
-  text-align: left;
-  vertical-align: middle;
-  border-bottom: 1px solid #222;
-}
-
-th {
+.gris {
   color: #777;
-  font-size: 12px;
-  font-weight: normal;
 }
 
-/* Largeur de chaque colonne : Appareil | État | Connexion | bouton */
-th:nth-child(1) { width: 30%; }
-th:nth-child(2) { width: 30%; }
-th:nth-child(3) { width: 25%; }
-th:nth-child(4) { width: 15%; }
 
-/* Le bouton de la ligne collé à droite, comme le bouton du chapitre */
-td:last-child {
-  text-align: right;
-  padding-right: 0;
+/* ----- Titres de section ----- */
+h2 {
+  margin: 32px 0 8px;
+  font-size: 13px;
+  font-weight: normal;
+  color: #777;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+
+/* ----- Une carte par appareil : nom | état | bouton ----- */
+.carte {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 16px;
+  margin-bottom: 8px;
+  background: #15151c;
+  border: 1px solid #222;
+  border-radius: 6px;
+}
+
+.carte .nom {
+  width: 160px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.carte .nom:hover {
+  text-decoration: underline;
+}
+
+.carte .details {
+  flex: 1;
+  line-height: 1.6;
 }
 
 
 /* ----- Couleurs des états ----- */
 .en-ligne   { color: #5c5; }
 .hors-ligne { color: #e55; }
-.desactive  { color: #666; }
 .attention  { color: #eb3; }
 
 
@@ -87,7 +82,7 @@ button:hover {
   border-color: #888;
 }
 
-/* Bouton rouge : Désactiver / Arrêter */
+/* Bouton rouge : Arrêter */
 .bouton-desactiver {
   background: #5a1d1d;
   border-color: #a33;
@@ -100,7 +95,7 @@ button:hover {
   border-color: #e55;
 }
 
-/* Bouton vert : Activer / Lancer */
+/* Bouton vert : Lancer */
 .bouton-activer {
   background: #1d4a26;
   border-color: #3a3;
@@ -117,12 +112,6 @@ button:hover {
 /* ----- Liens ----- */
 a {
   color: #8ab4ff;
-}
-
-/* Petit texte gris à côté du nom d'un appareil : « caméra et journal → » */
-.indice {
-  color: #777;
-  font-size: 12px;
 }
 
 
