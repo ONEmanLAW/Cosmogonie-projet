@@ -2,6 +2,12 @@
 # Ajouter une ligne par bibliothèque, puis relancer le script d'installation.
 
 # --- rover ---
-opencv-python   # caméra + fenêtre d'affichage
+opencv-python   # caméra + fenêtre d'affichage (aussi pour atomes/ : reconnaître les cubes de couleur)
 mediapipe       # détection des mains
 bleak           # Bluetooth vers le rover
+
+# --- micro ---
+faster-whisper  # IA qui écrit ce qu'on dit (Whisper, hors ligne)
+pyserial        # câble USB vers l'ESP32
+sounddevice     # micro de l'ordinateur (pour tester sans l'ESP32)
+numpy           # calculs sur le son

@@ -1,6 +1,7 @@
 # Modèles IA trop gros pour GitHub (limite 100 Mo) : à télécharger, voir README.md
 *.gguf
 *.part
+micro/whisper-small/
 
 # Environnements Python
 .venv/

@@ -36,9 +36,23 @@ if [ ! -f "$MODELE" ]; then
   mv "$MODELE.part" "$MODELE"
 fi
 
+# Le modèle Whisper (l'IA qui écrit ce qu'on dit au micro) : 4 fichiers, 480 Mo
+WHISPER=micro/whisper-small
+mkdir -p "$WHISPER"
+for FICHIER in config.json tokenizer.json vocabulary.txt model.bin; do
+  if [ ! -f "$WHISPER/$FICHIER" ]; then
+    echo "→ Téléchargement du modèle IA Whisper : $FICHIER..."
+    curl -L --fail -C - --progress-bar -o "$WHISPER/$FICHIER.part" \
+      "https://huggingface.co/Systran/faster-whisper-small/resolve/main/$FICHIER"
+    mv "$WHISPER/$FICHIER.part" "$WHISPER/$FICHIER"
+  fi
+done
+
 # 5. Vérification : on lance les tests de chaque partie
 echo "→ Vérification..."
 .venv/bin/python rover/test_fingers.py
+.venv/bin/python micro/test_micro.py
+.venv/bin/python atomes/test_atomes.py
 # (ajouter ici les tests des prochaines parties)
 
 echo ""

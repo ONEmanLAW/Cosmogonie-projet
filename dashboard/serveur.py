@@ -4,16 +4,26 @@ Puis ouvrir http://localhost:8000
 
 Ce que les programmes (le rover, plus tard les ESP32...) envoient :
     POST /etat            {"nom": "Rover", "connecte": true, "mouvement": "AVANCE"}   (toutes les secondes)
+                          (d'autres champs sont transmis tels quels à la page, ex. les étapes validées d'Atomes)
     POST /image?nom=Rover  une image JPEG de leur caméra                             (~10 fois par seconde)
+    POST /parole          {"nom": "Micro", "qui": "humain", "texte": "avance", "ordre": "AVANCE", "secondes": 1.0}
+                          une ligne du dialogue : une phrase entendue et l'ordre compris (qui="humain"),
+                          ou ce que fait le rover (qui="rover", ex. "▶ AVANCE 3 s", "■ stop")
+    POST /journal         {"nom": "Micro", "ligne": "..."}   une ligne de journal, pour un programme lancé
+                          depuis un terminal (ceux lancés par le bouton Lancer sont déjà lus par le serveur)
 Ce que la page demande :
-    GET  /etat            état des appareils + programmes lancés + journaux
+    GET  /etat            état des appareils + programmes lancés + journaux + les 30 dernières paroles
+    GET  /dialogue?depuis=12   tout le dialogue depuis le lancement du serveur (lignes après la n°12)
+    GET  /dialogue.txt    le même dialogue en texte, à télécharger
     GET  /camera?nom=Rover la vidéo de la caméra
-    POST /lancer          {"nom": "Rover"}   (boutons Lancer / Arrêter)
+    GET  /parabole/       les pages web des interactions (dossier parabole/ à la racine), voir PAGES
+    GET  /cameras         les caméras branchées : [{"numero": "0", "nom": "iPhone 14"}, ...] (noms : Mac seulement)
+    POST /lancer          {"nom": "Rover", "camera": "1"}   (boutons Lancer / Arrêter ; "camera" = choix de la page)
     POST /arreter         {"nom": "Rover"}
 
 Rien à installer : uniquement la bibliothèque standard de Python.
 """
-import json, os, subprocess, sys, threading, time
+import json, os, platform, re, subprocess, sys, threading, time
 from collections import deque
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
@@ -27,12 +37,22 @@ RACINE = os.path.dirname(DOSSIER)
 # "--sans-fenetre" = pas de fenêtre caméra à part : l'image se voit sur le dashboard.
 PROGRAMMES = {
     "Rover": ["rover/main.py", "0", "--sans-fenetre"],
+    # --micro-du-mac : tant que le micro rouge de l'ESP32 ne marche pas. L'enlever pour repasser sur l'ESP32.
+    "Micro": ["micro/main.py", "--micro-du-mac"],
+    # Chapitre 1 : la molécule de CO₂ en cubes de couleur. Même caméra que le rover : ne pas lancer les 2 en même temps.
+    "Atomes": ["atomes/main.py", "0", "--sans-fenetre"],
 }
+
+# Les interactions qui sont des pages web (pas de programme à lancer) : adresse -> dossier à la racine.
+# Elles envoient elles-mêmes leur état (POST /etat) tant qu'elles sont ouvertes.
+PAGES = {"/parabole": "parabole"}
 
 etats = {}     # nom de l'appareil -> son dernier état + l'heure où on l'a reçu
 en_cours = {}  # nom de l'appareil -> le programme lancé depuis le dashboard
 images = {}    # nom de l'appareil -> la dernière image de sa caméra (JPEG)
 journaux = {}  # "serveur" ou nom de l'appareil -> ses dernières lignes de log
+paroles = deque(maxlen=5000)  # le dialogue : ce que le micro a entendu + ce que le rover a fait (numérotés)
+numero_parole = 0
 
 
 def noter(source, texte):
@@ -40,6 +60,33 @@ def noter(source, texte):
     ligne = time.strftime("%H:%M:%S") + "  " + texte
     journaux.setdefault(source, deque(maxlen=200)).append(ligne)
     print(f"[{source}] {ligne}", flush=True)
+
+
+cameras_connues = {"liste": [], "heure": 0}
+
+
+def lister_cameras():
+    """Les caméras du Mac, avec le numéro qu'OpenCV leur donne (0, 1...) et leur nom.
+    OpenCV les numérote dans l'ordre de leur identifiant unique : on trie pareil.
+    Ailleurs que sur Mac (ou en cas d'erreur) : liste vide, la page propose alors 0, 1, 2."""
+    if platform.system() != "Darwin":
+        return []
+    if time.time() - cameras_connues["heure"] < 5:  # system_profiler prend ~0,3 s : on garde la réponse 5 s
+        return cameras_connues["liste"]
+    try:
+        sortie = subprocess.run(["system_profiler", "SPCameraDataType", "-json"],
+                                capture_output=True, text=True, timeout=5).stdout
+        cameras = sorted(json.loads(sortie).get("SPCameraDataType", []), key=lambda c: c.get("spcamera_unique-id", ""))
+    except (OSError, ValueError, subprocess.SubprocessError):
+        cameras = []
+    liste = []
+    for numero, camera in enumerate(cameras):
+        nom = camera.get("_name", "?")
+        # « Caméra de « iPhone 14 » » -> « iPhone 14 », « Caméra FaceTime HD » -> « FaceTime HD » (en anglais : Camera)
+        nom = re.sub(r"^(Caméra|Camera)\s+(de\s+|d’|d')?", "", nom).strip("«» \u00a0\u202f“”\"")
+        liste.append({"numero": str(numero), "nom": nom})
+    cameras_connues.update(liste=liste, heure=time.time())
+    return liste
 
 
 def programme_tourne(nom):
@@ -51,26 +98,45 @@ def lire_sortie(nom, programme):
     """Recopie tout ce qu'affiche le programme dans son journal, tant qu'il tourne."""
     for ligne in programme.stdout:
         noter(nom, ligne.rstrip())
-    noter("serveur", f"{nom} s'est arrêté (code {programme.wait()})")
+    code = programme.wait()
+    noter("serveur", f"{nom} s'est arrêté (code {code})")
+    if en_cours.get(nom) is not programme:
+        return  # déjà relancé (changement de caméra) : le journal est celui du nouveau programme
+    if getattr(programme, "arret_demande", False):
+        noter(nom, "■ arrêté depuis le dashboard")
+    else:  # la page affiche alors les dernières lignes : elles disent pourquoi (caméra refusée...)
+        noter(nom, f"✘ le programme s'est arrêté tout seul (code {code})")
 
 
-def lancer(nom):
+def avec_camera(arguments, camera):
+    """Remplace le numéro de caméra de PROGRAMMES (le 1er argument qui est un nombre) par celui choisi sur la page."""
+    camera = str(camera or "")
+    if not (camera.isdigit() and len(camera) <= 2):
+        return arguments
+    return [camera if a.isdigit() else a for a in arguments]
+
+
+def lancer(nom, camera=None):
     if programme_tourne(nom):
         return
+    arguments = avec_camera(PROGRAMMES[nom], camera)
     journaux[nom] = deque(maxlen=200)  # journal tout neuf à chaque lancement
     # sys.executable = le Python du .venv (celui qui a lancé ce serveur) ; -u = lignes envoyées tout de suite
     en_cours[nom] = subprocess.Popen(
-        [sys.executable, "-u", *PROGRAMMES[nom]], cwd=RACINE,
+        [sys.executable, "-u", *arguments], cwd=RACINE,
         stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-        text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONIOENCODING": "utf-8"},
+        text=True, encoding="utf-8", errors="replace",
+        # COSMOGONIE_DASHBOARD : le programme sait qu'on lit déjà son journal (il ne l'envoie pas en double)
+        env={**os.environ, "PYTHONIOENCODING": "utf-8", "COSMOGONIE_DASHBOARD": "1"},
     )
     threading.Thread(target=lire_sortie, args=(nom, en_cours[nom]), daemon=True).start()
-    noter("serveur", f"{nom} lancé")
+    noter("serveur", f"{nom} lancé : {' '.join(arguments)}")
 
 
 def arreter(nom):
     if programme_tourne(nom):
         noter("serveur", f"Arrêt de {nom} demandé")
+        en_cours[nom].arret_demande = True  # pas un plantage : la page affichera « Caméra éteinte »
         en_cours[nom].terminate()  # le rover coupe ses moteurs tout seul quand il ne reçoit plus d'ordres
         en_cours[nom].wait(timeout=5)
     etats.pop(nom, None)   # oublie son dernier message : la page affiche « arrêté » tout de suite
@@ -81,10 +147,33 @@ class Gestionnaire(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=DOSSIER, **kwargs)  # sert les fichiers du dossier dashboard
 
+    # .m4a (sons de Parabole) : type annoncé explicitement, certains systèmes ne le connaissent pas
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".m4a": "audio/mp4"}
+
+    def translate_path(self, path):
+        """/parabole/... -> les fichiers du dossier parabole/ (et pas ceux du dashboard)."""
+        chemin = urlparse(path).path
+        for adresse, dossier in PAGES.items():
+            if chemin == adresse or chemin.startswith(adresse + "/"):
+                dashboard, self.directory = self.directory, os.path.join(RACINE, dossier)
+                try:
+                    return super().translate_path(path[len(adresse):] or "/")
+                finally:
+                    self.directory = dashboard
+        return super().translate_path(path)
+
     def do_GET(self):
         url = urlparse(self.path)
         if url.path == "/etat":
             self.envoyer_etat()
+        elif url.path == "/dialogue":
+            depuis = parse_qs(url.query).get("depuis", ["0"])[0]
+            depuis = int(depuis) if depuis.isdigit() else 0
+            self.repondre({"paroles": [p for p in paroles if p["numero"] > depuis]})
+        elif url.path == "/dialogue.txt":
+            self.envoyer_dialogue_texte()
+        elif url.path == "/cameras":
+            self.repondre({"cameras": lister_cameras()})
         elif url.path == "/camera":
             self.envoyer_video(parse_qs(url.query).get("nom", [""])[0])
         else:
@@ -113,11 +202,20 @@ class Gestionnaire(SimpleHTTPRequestHandler):
 
         if url.path == "/etat":
             etats[nom] = {"donnees": donnees, "recu": time.time()}
+        elif url.path == "/parole":
+            global numero_parole
+            numero_parole += 1
+            qui = "rover" if donnees.get("qui") == "rover" else "humain"
+            paroles.append({"numero": numero_parole, "heure": time.strftime("%H:%M:%S"), "nom": nom, "qui": qui,
+                            "texte": str(donnees.get("texte", "")), "ordre": donnees.get("ordre"),
+                            "secondes": donnees.get("secondes")})
+        elif url.path == "/journal":
+            noter(nom, str(donnees.get("ligne", "")))
         elif url.path in ("/lancer", "/arreter") and nom in PROGRAMMES:
             # Seule la page du dashboard envoie cet en-tête : un autre site ne peut pas lancer de programme
             if self.headers.get("X-Cosmogonie") != "1":
                 return self.send_error(403)
-            lancer(nom) if url.path == "/lancer" else arreter(nom)
+            lancer(nom, donnees.get("camera")) if url.path == "/lancer" else arreter(nom)
         else:
             return self.send_error(404)
         self.repondre({"ok": True})
@@ -131,7 +229,23 @@ class Gestionnaire(SimpleHTTPRequestHandler):
             "appareils": appareils,
             "programmes": {nom: programme_tourne(nom) for nom in PROGRAMMES},
             "journaux": {source: list(lignes) for source, lignes in journaux.items()},
+            "paroles": list(paroles)[-30:],
         })
+
+    def envoyer_dialogue_texte(self):
+        lignes = []
+        for p in paroles:
+            if p["qui"] == "rover":
+                lignes.append(f"{p['heure']}      rover : {p['texte']}")
+            else:
+                lignes.append(f"{p['heure']}  « {p['texte']} »  ->  {p['ordre'] or 'pas d’ordre'}")
+        corps = ("\n".join(lignes) + "\n").encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Disposition", 'attachment; filename="dialogue.txt"')
+        self.send_header("Content-Length", str(len(corps)))
+        self.end_headers()
+        self.wfile.write(corps)
 
     def envoyer_video(self, nom):
         """Vidéo « MJPEG » : on envoie chaque nouvelle image, le navigateur l'affiche dans une balise <img>."""
