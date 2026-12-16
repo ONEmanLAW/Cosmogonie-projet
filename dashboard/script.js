@@ -134,7 +134,8 @@ function afficherListe() {
     }
     chapitre = appareil.chapitre;
     html += '<div class="carte">';
-    html += '<a class="nom" href="appareil.html?nom=' + encodeURIComponent(appareil.nom) + '">' + appareil.nom + ' →</a>';
+    const lien = appareil.page || "appareil.html?nom=" + encodeURIComponent(appareil.nom);
+    html += '<a class="nom" href="' + lien + '">' + appareil.nom + ' →</a>';
     html += '<div class="details">' + etatAppareil(appareil) + '<br><span class="gris">' + appareil.connexion + '</span></div>';
     html += boutonAppareil(appareil);
     html += "</div>";

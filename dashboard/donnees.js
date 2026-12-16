@@ -1,11 +1,13 @@
 // Les appareils du projet. Leur état arrive en direct via dashboard/serveur.py.
 // Pour ajouter un appareil : une ligne ici (même nom que celui que son programme envoie).
 // chapitre (facultatif) : les appareils du même chapitre sont regroupés sous ce titre.
+// page (facultatif) : la page ouverte en cliquant sur l'appareil (sinon : appareil.html, caméra + journal).
 
 const APPAREILS = [
   { nom: "Rover", connexion: "Bluetooth (relié au PC)", camera: true },
   { nom: "Disque", connexion: "ESP32 · WebSocket", chapitre: "Chapitre 3 · Philosophie" },
   { nom: "Stèle", connexion: "ESP32 · WebSocket", chapitre: "Chapitre 3 · Philosophie" },
+  { nom: "Pinceau", connexion: "ESP32 · WebSocket", chapitre: "Chapitre 3 · Philosophie", page: "pinceau.html" },
 ];
 
 // Une salle = un routeur. Affiché sur la notice (notice.html), pour les devs qui branchent un ESP32.

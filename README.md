@@ -57,7 +57,8 @@ Cosmogonie-projet/
 │   ├── index.html             ← page principale : un tableau par chapitre + journal du serveur
 │   ├── appareil.html          ← page d'un appareil : caméra en direct + son journal
 │   ├── notice.html            ← notice pour brancher un ESP32 : Wi-Fi, IP et port de chaque salle
-│   ├── donnees.js             ← la liste des appareils (rover, disque, stèle)
+│   ├── pinceau.html, .js      ← tableau du pinceau : point rouge + lettre T qui s'allume, Bravo à la fin
+│   ├── donnees.js             ← la liste des appareils (rover, disque, stèle, pinceau)
 │   ├── script.js              ← ce qui affiche les pages
 │   └── style.css              ← les couleurs et la mise en page
 │
@@ -76,7 +77,8 @@ Cosmogonie-projet/
 │   │   └── mfrc522.py         ← le pilote du lecteur RFID RC522
 │   └── pinceau/               ← ESP32 n°3 : gyroscope MPU-6050, le pinceau devient un pointeur (x, y) → serveur
 │       ├── boot.py, ws.py     ← les mêmes que dans disque/
-│       └── main.py            ← lit le gyroscope, calcule la position du point, l'envoie 20 fois par seconde
+│       ├── main.py            ← lit le gyroscope, calcule la position du point, l'envoie 20 fois par seconde
+│       └── test_axes.py       ← dit quel axe bouge quand on tourne le pinceau, pour régler main.py
 │
 └── autre/                     ← ce qui n'appartient à aucun chapitre
     └── rover/                 ← pilotage du rover par gestes devant la caméra

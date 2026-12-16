@@ -10,10 +10,12 @@ Ce que les programmes envoient :
 Ce que la page demande :
     GET  /etat            état des appareils + programmes lancés + journaux
     GET  /camera?nom=Rover la vidéo de la caméra
+    GET  /flux?nom=Pinceau l'état d'un appareil en direct, dès qu'il change (pour le tableau du pinceau)
     GET  /ws.py           le client WebSocket des ESP32 (chapitre-3-philosophie/disque/ws.py), affiché sur la notice
     POST /lancer          {"nom": "Rover"}   (boutons Lancer / Arrêter)
     POST /arreter         {"nom": "Rover"}
     POST /connecter       bouton « Connecter le serveur » : avant ça, les messages des appareils sont refusés
+    POST /ordre           {"nom": "Pinceau", "ordre": "calibrer"}  transmis à l'ESP32 par sa connexion WebSocket
 
 Rien à installer : uniquement la bibliothèque standard de Python.
 """
@@ -148,6 +150,8 @@ class Gestionnaire(SimpleHTTPRequestHandler):
             self.wfile.write(corps)
         elif url.path == "/camera":
             self.envoyer_video(parse_qs(url.query).get("nom", [""])[0])
+        elif url.path == "/flux":
+            self.envoyer_flux(parse_qs(url.query).get("nom", [""])[0])
         else:
             super().do_GET()  # index.html, style.css, script.js...
 
@@ -189,6 +193,16 @@ class Gestionnaire(SimpleHTTPRequestHandler):
             if self.headers.get("X-Cosmogonie") != "1":
                 return self.send_error(403)
             lancer(nom) if url.path == "/lancer" else arreter(nom)
+        elif url.path == "/ordre":
+            if self.headers.get("X-Cosmogonie") != "1":  # seule la page du dashboard peut donner des ordres
+                return self.send_error(403)
+            if nom not in clients:
+                return self.send_error(404, "Appareil pas connecte")
+            try:
+                ws_envoyer(clients[nom], {"ordre": str(donnees.get("ordre"))})
+            except OSError:
+                return self.send_error(503, "Appareil injoignable")
+            noter("serveur", f"Ordre « {donnees.get('ordre')} » envoyé à {nom}")
         else:
             return self.send_error(404)
         self.repondre({"ok": True})
@@ -262,6 +276,29 @@ class Gestionnaire(SimpleHTTPRequestHandler):
                                      + str(len(image)).encode() + b"\r\n\r\n" + image + b"\r\n")
                     derniere = image
                 time.sleep(0.05)
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # la page a été fermée
+
+    def envoyer_flux(self, nom):
+        """« Server-Sent Events » : chaque nouvel état de l'appareil part tout de suite vers la page."""
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.end_headers()
+        self.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)  # chaque position part tout de suite
+        dernier = None
+        attente = 0
+        try:
+            while True:
+                etat = etats.get(nom)
+                if etat is not None and etat is not dernier:
+                    self.wfile.write(b"data: " + json.dumps(etat["donnees"]).encode() + b"\n\n")
+                    dernier = etat
+                    attente = 0
+                elif attente >= 100:  # rien depuis 2 s : une ligne vide, pour voir si la page est encore ouverte
+                    self.wfile.write(b": rien\n\n")
+                    attente = 0
+                attente += 1
+                time.sleep(0.02)
         except (BrokenPipeError, ConnectionResetError):
             pass  # la page a été fermée
 

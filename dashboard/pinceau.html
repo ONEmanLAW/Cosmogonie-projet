@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Cosmogonie · Pinceau</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="page-pinceau">
+  <!-- Tableau du pinceau : le point rouge suit le pinceau, la lettre T s'allume là où il passe. -->
+  <header class="entete">
+    <a href="index.html">← Dashboard</a>
+    <h1>Pinceau</h1>
+    <div class="fiche">
+      <span id="etat-pinceau"></span>
+      <!-- Pose le pinceau, clique : il remesure son gyroscope pendant 2 s et le point revient au centre -->
+      <button class="bouton-recalibrer" onclick="recalibrer(this)">Recalibrer</button>
+    </div>
+  </header>
+
+  <div class="tableau-cadre">
+    <!-- 800 x 600 : la même taille que LARGEUR, HAUTEUR dans pinceau/main.py -->
+    <canvas class="tableau" id="tableau" width="800" height="600"></canvas>
+    <div class="bravo" id="bravo" hidden>
+      <p>Bravo !</p>
+      <button class="bouton-activer" onclick="recommencer()">Recommencer</button>
+    </div>
+  </div>
+  <div class="progression" id="progression"></div>
+
+  <script src="pinceau.js"></script>
+</body>
+</html>
