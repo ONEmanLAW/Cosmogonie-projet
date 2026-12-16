@@ -56,6 +56,7 @@ Cosmogonie-projet/
 │   ├── serveur.py             ← le serveur : lance les programmes, reçoit leur état
 │   ├── index.html             ← page principale : un tableau par chapitre + journal du serveur
 │   ├── appareil.html          ← page d'un appareil : caméra en direct + son journal
+│   ├── notice.html            ← notice pour brancher un ESP32 : Wi-Fi, IP et port de chaque salle
 │   ├── donnees.js             ← la liste des appareils (rover, disque, stèle)
 │   ├── script.js              ← ce qui affiche les pages
 │   └── style.css              ← les couleurs et la mise en page

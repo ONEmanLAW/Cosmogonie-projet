@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Cosmogonie · Brancher un ESP32</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="notice">
+  <!-- Notice pour les devs : marche même avant « Connecter le serveur ». Les salles sont dans donnees.js (SALLES). -->
+  <header class="entete">
+    <a href="index.html">← Dashboard</a>
+  </header>
+  <h1>Brancher un ESP32</h1>
+  <p class="sous-titre">De la carte posée sur la table à « ESP32 connecté » sur le dashboard, en 6 étapes.</p>
+
+  <h2>Les salles</h2>
+  <div class="salles" id="salles"></div>
+
+  <h2>Les étapes</h2>
+  <ol class="etapes">
+    <li><b>Un dossier pour ton appareil.</b> À la racine du projet, par exemple <code>chapitre-1-lampe/</code>.
+      Copie dedans <code>boot.py</code> et <code>ws.py</code> depuis <code>disque/</code>.</li>
+    <li><b>Le Wi-Fi de ta salle.</b> Dans <code>boot.py</code>, mets <code>WIFI_NOM</code> et <code>WIFI_MDP</code> (carte de ta salle, plus haut).</li>
+    <li><b>Le serveur de ta salle.</b> Dans <code>ws.py</code>, mets <code>SERVEUR</code> (l'IP) et <code>PORT</code>.</li>
+    <li><b>Ton programme.</b> Écris <code>main.py</code> : pars de <code>disque/main.py</code> (envoie un état) ou <code>stele/main.py</code> (écoute un autre appareil).</li>
+    <li><b>Sur la carte.</b> Dans Thonny, pour chaque fichier : « Enregistrer sous… » → « Appareil MicroPython », même nom. Puis Stop/Restart.</li>
+    <li><b>Sur le dashboard.</b> Ajoute ton appareil dans <code>dashboard/donnees.js</code> (même nom, son <code>chapitre</code>),
+      clique « Connecter le serveur » : le journal affiche <code>ESP32 connecté : TonAppareil</code>.</li>
+  </ol>
+
+  <h2>Le code</h2>
+  <div class="fichier">
+    <div class="fichier-entete">
+      <b>boot.py</b><span>connecte le Wi-Fi, lancé tout seul au démarrage</span>
+      <button onclick="copier(this)">Copier</button>
+    </div>
+    <pre>import network, time
+
+WIFI_NOM = "Cudy-F810"   # le Wi-Fi 2,4 GHz de ta salle
+WIFI_MDP = "13022495"
+
+wifi = network.WLAN(network.STA_IF)
+wifi.active(True)
+wifi.config(txpower=8.5)  # moins de courant d'un coup : sinon l'USB peut se couper au démarrage
+while not wifi.isconnected():
+    print("Connexion au Wi-Fi", WIFI_NOM, "...")
+    wifi.disconnect()  # sinon « Wifi Internal Error » après un soft reboot
+    wifi.connect(WIFI_NOM, WIFI_MDP)
+    for _ in range(100):  # 20 secondes max
+        if wifi.isconnected():
+            break
+        time.sleep_ms(200)
+    else:
+        print("Échec, code :", wifi.status())
+        wifi.disconnect()
+        print("Réseaux visibles :", [n[0] for n in wifi.scan()])
+print("Wi-Fi OK, IP :", wifi.ifconfig()[0])</pre>
+  </div>
+
+  <p class="gris"><code>ws.py</code> : copie-le tel quel depuis <code>disque/</code>, change seulement <code>SERVEUR</code> et <code>PORT</code>.
+</p>
+
+  <h2>Si ça ne marche pas</h2>
+  <div class="problemes">
+    <div class="message">réseau introuvable</div>
+    <div>Nom du Wi-Fi faux, ou réseau en 5 GHz. L'ESP32 affiche juste après la liste des réseaux qu'il voit.</div>
+    <div class="message">Échec, code : 210</div>
+    <div>Sécurité du réseau incompatible (Wi-Fi de l'école). Il faut un routeur en WPA2 Personnel.</div>
+    <div class="message">Serveur injoignable … 503</div>
+    <div>Personne n'a cliqué « Connecter le serveur ». L'ESP32 réessaie tout seul toutes les 3 s.</div>
+    <div class="message">Serveur injoignable</div>
+    <div>Mauvaise IP dans <code>ws.py</code>, ou le PC n'est pas sur le Wi-Fi de la salle. La bonne IP s'affiche sur le dashboard après « Connecter le serveur ».</div>
+    <div class="message">Device not configured</div>
+    <div>L'USB se coupe au démarrage : câble trop faible ou hub. Câble court, branché directement sur le PC.</div>
+  </div>
+
+  <script src="donnees.js"></script>
+  <script>
+    // Une carte par salle, depuis SALLES (donnees.js). « à remplir » s'affiche en jaune.
+    function valeur(texte) {
+      return texte === "à remplir" ? '<span class="a-remplir">à remplir</span>' : texte;
+    }
+    document.getElementById("salles").innerHTML = SALLES.map(salle =>
+      '<div class="salle">' +
+        '<div class="chapitre">' + salle.chapitre + '</div>' +
+        '<div class="wifi">' + valeur(salle.wifi) + '</div>' +
+        '<dl>' +
+          '<dt>Mot de passe</dt><dd>' + valeur(salle.motDePasse) + '</dd>' +
+          '<dt>Serveur</dt><dd>' + valeur(salle.ip) + ':' + salle.port + '</dd>' +
+        '</dl>' +
+      '</div>'
+    ).join("");
+
+    // Bouton « Copier » : copie le code du bloc
+    function copier(bouton) {
+      const code = bouton.closest(".fichier").querySelector("pre").textContent;
+      navigator.clipboard.writeText(code)
+        .then(() => { bouton.textContent = "Copié ✓"; })
+        .catch(() => { bouton.textContent = "Ctrl+C"; });  // copie bloquée si la page n'est pas ouverte en localhost
+      setTimeout(() => { bouton.textContent = "Copier"; }, 1500);
+    }
+  </script>
+</body>
+</html>

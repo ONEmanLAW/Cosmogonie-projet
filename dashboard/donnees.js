@@ -7,3 +7,11 @@ const APPAREILS = [
   { nom: "Disque", connexion: "ESP32 · WebSocket", chapitre: "Chapitre 3 · Philosophie" },
   { nom: "Stèle", connexion: "ESP32 · WebSocket", chapitre: "Chapitre 3 · Philosophie" },
 ];
+
+// Une salle = un routeur. Affiché sur la notice (notice.html), pour les devs qui branchent un ESP32.
+// wifi : le réseau 2,4 GHz (l'ESP32 ne voit pas le 5 GHz). ip : celle du PC serveur de la salle.
+const SALLES = [
+  { chapitre: "Chapitre 1", wifi: "à remplir", motDePasse: "à remplir", ip: "à remplir", port: 8000 },
+  { chapitre: "Chapitre 2", wifi: "à remplir", motDePasse: "à remplir", ip: "à remplir", port: 8000 },
+  { chapitre: "Chapitre 3 · Philosophie", wifi: "Cudy-F810", motDePasse: "13022495", ip: "192.168.10.226", port: 8000 },
+];

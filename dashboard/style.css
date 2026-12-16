@@ -215,3 +215,171 @@ a {
 [hidden] {
   display: none !important;
 }
+
+
+/* ----- Notice (notice.html) ----- */
+.notice {
+  max-width: 1000px;
+}
+
+.notice .sous-titre {
+  margin: 4px 0 0;
+  color: #888;
+}
+
+.notice h2 {
+  margin-top: 40px;
+}
+
+.notice code {
+  padding: 1px 5px;
+  background: #1b1b24;
+  border-radius: 3px;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12.5px;
+}
+
+/* Une carte par salle */
+.salles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.salle {
+  padding: 16px;
+  background: #15151c;
+  border: 1px solid #222;
+  border-radius: 8px;
+}
+
+.salle .chapitre {
+  color: #777;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.salle .wifi {
+  margin: 6px 0 14px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.salle dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0;
+}
+
+.salle dt {
+  color: #777;
+}
+
+.salle dd {
+  margin: 0;
+  font-family: ui-monospace, Menlo, monospace;
+}
+
+.a-remplir {
+  color: #eb3;
+  font-style: italic;
+}
+
+/* Étapes numérotées avec une pastille */
+.etapes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: etape;
+}
+
+.etapes li {
+  position: relative;
+  padding: 2px 0 16px 40px;
+  line-height: 1.6;
+  counter-increment: etape;
+}
+
+.etapes li::before {
+  content: counter(etape);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1d2a44;
+  color: #8ab4ff;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.etapes b {
+  color: #fff;
+}
+
+/* Un bloc de code présenté comme un fichier : nom + bouton Copier */
+.fichier {
+  margin-bottom: 16px;
+  border: 1px solid #222;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.fichier-entete {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #15151c;
+  border-bottom: 1px solid #222;
+}
+
+.fichier-entete b {
+  font-family: ui-monospace, Menlo, monospace;
+}
+
+.fichier-entete span {
+  flex: 1;
+  color: #777;
+}
+
+.fichier pre {
+  margin: 0;
+  padding: 14px;
+  overflow: auto;
+  background: #000;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+/* Problèmes : message à gauche, solution à droite */
+.problemes {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) 2fr;
+  border: 1px solid #222;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.problemes > div {
+  padding: 10px 14px;
+  border-top: 1px solid #222;
+  line-height: 1.5;
+}
+
+.problemes > div:nth-child(-n+2) {
+  border-top: none;
+}
+
+.problemes .message {
+  background: #15151c;
+  color: #eb3;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 12.5px;
+}
