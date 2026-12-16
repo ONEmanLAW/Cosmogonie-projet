@@ -69,11 +69,14 @@ Cosmogonie-projet/
 │   │   ├── boot.py            ← connecte le Wi-Fi au démarrage (nom + mot de passe ici)
 │   │   ├── ws.py              ← la connexion WebSocket au serveur (IP du serveur ici)
 │   │   └── main.py            ← le bouton
-│   └── stele/                 ← ESP32 n°2 : badge RFID validé seulement si le disque est fermé
-│       ├── boot.py, ws.py     ← les mêmes que dans disque/ (si tu changes le Wi-Fi ou l'IP : change les deux)
-│       ├── main.py            ← la validation (le serveur lui transmet l'état du disque)
-│       ├── lire_uid.py        ← affiche l'UID d'un badge, pour le mettre dans main.py
-│       └── mfrc522.py         ← le pilote du lecteur RFID RC522
+│   ├── stele/                 ← ESP32 n°2 : badge RFID validé seulement si le disque est fermé
+│   │   ├── boot.py, ws.py     ← les mêmes que dans disque/ (si tu changes le Wi-Fi ou l'IP : change les deux)
+│   │   ├── main.py            ← la validation (le serveur lui transmet l'état du disque)
+│   │   ├── lire_uid.py        ← affiche l'UID d'un badge, pour le mettre dans main.py
+│   │   └── mfrc522.py         ← le pilote du lecteur RFID RC522
+│   └── pinceau/               ← ESP32 n°3 : gyroscope MPU-6050, le pinceau devient un pointeur (x, y) → serveur
+│       ├── boot.py, ws.py     ← les mêmes que dans disque/
+│       └── main.py            ← lit le gyroscope, calcule la position du point, l'envoie 20 fois par seconde
 │
 └── autre/                     ← ce qui n'appartient à aucun chapitre
     └── rover/                 ← pilotage du rover par gestes devant la caméra
