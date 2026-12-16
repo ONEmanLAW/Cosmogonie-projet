@@ -18,11 +18,11 @@
 
   <h2>Les étapes</h2>
   <ol class="etapes">
-    <li><b>Un dossier pour ton appareil.</b> À la racine du projet, par exemple <code>chapitre-1-lampe/</code>.
-      Copie dedans <code>boot.py</code> et <code>ws.py</code> depuis <code>disque/</code>.</li>
+    <li><b>Un dossier pour ton appareil.</b> Dans le dossier de ton chapitre, par exemple <code>chapitre-1-science/lampe/</code>.
+      Copie dedans <code>boot.py</code> et <code>ws.py</code> depuis <code>chapitre-3-philosophie/disque/</code>.</li>
     <li><b>Le Wi-Fi de ta salle.</b> Dans <code>boot.py</code>, mets <code>WIFI_NOM</code> et <code>WIFI_MDP</code> (carte de ta salle, plus haut).</li>
     <li><b>Le serveur de ta salle.</b> Dans <code>ws.py</code>, mets <code>SERVEUR</code> (l'IP) et <code>PORT</code>.</li>
-    <li><b>Ton programme.</b> Écris <code>main.py</code> : pars de <code>disque/main.py</code> (envoie un état) ou <code>stele/main.py</code> (écoute un autre appareil).</li>
+    <li><b>Ton programme.</b> Écris <code>main.py</code> : pars de <code>chapitre-3-philosophie/disque/main.py</code> (envoie un état) ou <code>chapitre-3-philosophie/stele/main.py</code> (écoute un autre appareil).</li>
     <li><b>Sur la carte.</b> Dans Thonny, pour chaque fichier : « Enregistrer sous… » → « Appareil MicroPython », même nom. Puis Stop/Restart.</li>
     <li><b>Sur le dashboard.</b> Ajoute ton appareil dans <code>dashboard/donnees.js</code> (même nom, son <code>chapitre</code>),
       clique « Connecter le serveur » : le journal affiche <code>ESP32 connecté : TonAppareil</code>.</li>
@@ -96,12 +96,12 @@ print("Wi-Fi OK, IP :", wifi.ifconfig()[0])</pre>
       '</div>'
     ).join("");
 
-    // ws.py : le vrai fichier (disque/ws.py), lu via le serveur
+    // ws.py : le vrai fichier (chapitre-3-philosophie/disque/ws.py), lu via le serveur
     fetch("ws.py")
       .then(reponse => reponse.ok ? reponse.text() : Promise.reject())
       .then(texte => { document.getElementById("code-ws").textContent = texte; })
       .catch(() => {
-        document.getElementById("code-ws").textContent = "Ouvre la notice via le serveur (http://localhost:8000) pour voir ws.py, ou prends-le dans disque/ws.py.";
+        document.getElementById("code-ws").textContent = "Ouvre la notice via le serveur (http://localhost:8000) pour voir ws.py, ou prends-le dans chapitre-3-philosophie/disque/ws.py.";
       });
 
     // Bouton « Copier » : copie le code du bloc

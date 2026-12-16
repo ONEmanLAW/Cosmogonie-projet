@@ -1,9 +1,9 @@
 """BLAGUE TEMPORAIRE : montrer 10 doigts -> le Mac parle avec l'accent du Sud.
 
-POUR L'ENLEVER : supprimer ce fichier, le dossier rover/sons-blague/,
+POUR L'ENLEVER : supprimer ce fichier, le dossier autre/rover/sons-blague/,
 et les 2 lignes marquées « BLAGUE » dans main.py.
 
-Le vrai accent : mettre des fichiers audio (.mp3, .m4a, .wav) dans rover/sons-blague/.
+Le vrai accent : mettre des fichiers audio (.mp3, .m4a, .wav) dans autre/rover/sons-blague/.
 Un fichier au hasard est joué à chaque fois.
 Tant que le dossier est vide : la voix du Mac lit les PHRASES (sans vrai accent, le Mac n'en a pas).
 Marche seulement sur Mac (commandes « afplay » et « say ») : ailleurs, ça ne fait rien.

@@ -1,13 +1,13 @@
 """Caméra -> pilotage du rover.
 2 mains = volant (avance, incline pour tourner). 1 main : 5 doigts = tourne, 2 = avance, 1 = recule. Sinon STOP.
-Lancer depuis la racine du projet : .venv/bin/python rover/main.py [numéro_caméra]   (q pour quitter)
+Lancer depuis la racine du projet : .venv/bin/python autre/rover/main.py [numéro_caméra]   (q pour quitter)
 Avec --sans-fenetre (c'est ce que fait le dashboard) : pas de fenêtre caméra, l'image se voit sur le dashboard.
 """
 import os, sys, time, math, json, threading, urllib.request
 import cv2
 import mediapipe as mp
 from mediapipe.tasks.python import BaseOptions, vision
-import blague  # BLAGUE : à enlever (voir rover/blague.py)
+import blague  # BLAGUE : à enlever (voir autre/rover/blague.py)
 
 GESTES = {5: "TOURNE", 2: "AVANCE", 1: "RECULE"}  # nombre de doigts -> mouvement (le reste = STOP)
 VOLANT_SPEED, VOLANT_MAX_DEG, DEAD_DEG = 120, 45, 8  # vitesse, inclinaison pour virage max, zone morte
@@ -83,7 +83,7 @@ def main():
         time.sleep(1)
         cam = cv2.VideoCapture(index)
     if not cam.isOpened():
-        sys.exit("Caméra introuvable : essaie un autre numéro (python rover/main.py 1) et autorise la caméra pour le Terminal.")
+        sys.exit("Caméra introuvable : essaie un autre numéro (python autre/rover/main.py 1) et autorise la caméra pour le Terminal.")
     detector = vision.HandLandmarker.create_from_options(vision.HandLandmarkerOptions(
         base_options=BaseOptions(model_asset_path=os.path.join(os.path.dirname(__file__), "hand_landmarker.task")),
         running_mode=vision.RunningMode.VIDEO, num_hands=2))
@@ -93,7 +93,7 @@ def main():
         if not ok:  # la caméra met parfois quelques secondes à envoyer sa 1re image
             misses += 1
             if misses > 100:
-                sys.exit("La caméra n'envoie pas d'image : essaie un autre numéro (python rover/main.py 1).")
+                sys.exit("La caméra n'envoie pas d'image : essaie un autre numéro (python autre/rover/main.py 1).")
             time.sleep(0.05)
             continue
         misses = 0

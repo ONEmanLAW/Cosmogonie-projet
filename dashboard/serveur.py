@@ -10,7 +10,7 @@ Ce que les programmes envoient :
 Ce que la page demande :
     GET  /etat            état des appareils + programmes lancés + journaux
     GET  /camera?nom=Rover la vidéo de la caméra
-    GET  /ws.py           le client WebSocket des ESP32 (disque/ws.py), affiché sur la notice
+    GET  /ws.py           le client WebSocket des ESP32 (chapitre-3-philosophie/disque/ws.py), affiché sur la notice
     POST /lancer          {"nom": "Rover"}   (boutons Lancer / Arrêter)
     POST /arreter         {"nom": "Rover"}
     POST /connecter       bouton « Connecter le serveur » : avant ça, les messages des appareils sont refusés
@@ -30,7 +30,7 @@ RACINE = os.path.dirname(DOSSIER)
 # "0" = numéro de la caméra (0 = souvent celle du Mac, 1 = souvent celle branchée en USB).
 # "--sans-fenetre" = pas de fenêtre caméra à part : l'image se voit sur le dashboard.
 PROGRAMMES = {
-    "Rover": ["rover/main.py", "0", "--sans-fenetre"],
+    "Rover": ["autre/rover/main.py", "0", "--sans-fenetre"],
 }
 
 etats = {}     # nom de l'appareil -> son dernier état + l'heure où on l'a reçu
@@ -139,7 +139,7 @@ class Gestionnaire(SimpleHTTPRequestHandler):
         elif url.path == "/ws":
             self.websocket()
         elif url.path == "/ws.py":  # la notice affiche le vrai fichier : jamais de copie pas à jour
-            with open(os.path.join(RACINE, "disque", "ws.py"), "rb") as f:
+            with open(os.path.join(RACINE, "chapitre-3-philosophie", "disque", "ws.py"), "rb") as f:
                 corps = f.read()
             self.send_response(200)
             self.send_header("Content-Type", "text/plain; charset=utf-8")
