@@ -383,3 +383,26 @@ a {
   font-family: ui-monospace, Menlo, monospace;
   font-size: 12.5px;
 }
+
+/* Lien vers la notice, en haut à droite du dashboard */
+.lien-notice {
+  margin-left: auto;
+  padding: 8px 14px;
+  background: #1d2a44;
+  border: 1px solid #34508a;
+  border-radius: 6px;
+  color: #cfe0ff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.lien-notice:hover {
+  background: #26375a;
+  border-color: #8ab4ff;
+}
+
+/* Bouton « Connecter le serveur » : sur une ligne, même hauteur que la notice */
+#connexion button {
+  width: auto;
+  padding: 8px 14px;
+}
