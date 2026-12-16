@@ -57,8 +57,13 @@ while not wifi.isconnected():
 print("Wi-Fi OK, IP :", wifi.ifconfig()[0])</pre>
   </div>
 
-  <p class="gris"><code>ws.py</code> : copie-le tel quel depuis <code>disque/</code>, change seulement <code>SERVEUR</code> et <code>PORT</code>.
-</p>
+  <div class="fichier">
+    <div class="fichier-entete">
+      <b>ws.py</b><span>la connexion au serveur : change seulement <code>SERVEUR</code> et <code>PORT</code></span>
+      <button onclick="copier(this)">Copier</button>
+    </div>
+    <pre id="code-ws">Chargement…</pre>
+  </div>
 
   <h2>Si ça ne marche pas</h2>
   <div class="problemes">
@@ -90,6 +95,14 @@ print("Wi-Fi OK, IP :", wifi.ifconfig()[0])</pre>
         '</dl>' +
       '</div>'
     ).join("");
+
+    // ws.py : le vrai fichier (disque/ws.py), lu via le serveur
+    fetch("ws.py")
+      .then(reponse => reponse.ok ? reponse.text() : Promise.reject())
+      .then(texte => { document.getElementById("code-ws").textContent = texte; })
+      .catch(() => {
+        document.getElementById("code-ws").textContent = "Ouvre la notice via le serveur (http://localhost:8000) pour voir ws.py, ou prends-le dans disque/ws.py.";
+      });
 
     // Bouton « Copier » : copie le code du bloc
     function copier(bouton) {

@@ -10,6 +10,7 @@ Ce que les programmes envoient :
 Ce que la page demande :
     GET  /etat            état des appareils + programmes lancés + journaux
     GET  /camera?nom=Rover la vidéo de la caméra
+    GET  /ws.py           le client WebSocket des ESP32 (disque/ws.py), affiché sur la notice
     POST /lancer          {"nom": "Rover"}   (boutons Lancer / Arrêter)
     POST /arreter         {"nom": "Rover"}
     POST /connecter       bouton « Connecter le serveur » : avant ça, les messages des appareils sont refusés
@@ -137,6 +138,14 @@ class Gestionnaire(SimpleHTTPRequestHandler):
             self.envoyer_etat()
         elif url.path == "/ws":
             self.websocket()
+        elif url.path == "/ws.py":  # la notice affiche le vrai fichier : jamais de copie pas à jour
+            with open(os.path.join(RACINE, "disque", "ws.py"), "rb") as f:
+                corps = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(corps)))
+            self.end_headers()
+            self.wfile.write(corps)
         elif url.path == "/camera":
             self.envoyer_video(parse_qs(url.query).get("nom", [""])[0])
         else:
