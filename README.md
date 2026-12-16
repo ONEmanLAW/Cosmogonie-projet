@@ -56,9 +56,19 @@ Cosmogonie-projet/
 │   ├── serveur.py             ← le serveur : lance les programmes, reçoit leur état
 │   ├── index.html             ← page principale : un tableau par chapitre + journal du serveur
 │   ├── appareil.html          ← page d'un appareil : caméra en direct + son journal
-│   ├── donnees.js             ← la liste des appareils (pour l'instant : le rover)
+│   ├── donnees.js             ← la liste des appareils (rover, disque, stèle)
 │   ├── script.js              ← ce qui affiche les pages
 │   └── style.css              ← les couleurs et la mise en page
+│
+├── disque/                    ← ESP32 n°1 (MicroPython, via Thonny) : bouton fermé/ouvert → serveur
+│   ├── boot.py                ← connecte le Wi-Fi au démarrage (nom + mot de passe ici)
+│   ├── ws.py                  ← la connexion WebSocket au serveur (IP du serveur ici)
+│   └── main.py                ← le bouton
+├── stele/                     ← ESP32 n°2 : badge RFID validé seulement si le disque est fermé
+│   ├── boot.py, ws.py         ← les mêmes que dans disque/ (si tu changes le Wi-Fi ou l'IP : change les deux)
+│   ├── main.py                ← la validation (le serveur lui transmet l'état du disque)
+│   ├── lire_uid.py            ← affiche l'UID d'un badge, pour le mettre dans main.py
+│   └── mfrc522.py             ← le pilote du lecteur RFID RC522
 │
 └── rover/                     ← pilotage du rover par gestes devant la caméra
     ├── main.py                ← le programme : caméra → gestes → rover

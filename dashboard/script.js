@@ -3,6 +3,10 @@
 // Les journaux (logs) reçus du serveur : { "serveur": [...], "Rover": [...] }
 let journaux = {};
 
+// Le serveur accepte-t-il les appareils ? (bouton « Connecter le serveur ») + son adresse IP:port
+let serveurOuvert = false;
+let adresseServeur = "";
+
 // Sur appareil.html?nom=Rover : le nom de l'appareil affiché
 const NOM_PAGE = new URLSearchParams(location.search).get("nom");
 
@@ -50,6 +54,8 @@ function appliquerEtat(reponse) {
   const etats = reponse.appareils || {};
   const programmes = reponse.programmes || {};
   journaux = reponse.journaux || {};
+  serveurOuvert = reponse.ouvert === true;
+  adresseServeur = reponse.adresse || "";
 
   for (const appareil of APPAREILS) {
     const etat = etats[appareil.nom];
@@ -111,11 +117,22 @@ function afficherAppareil() {
 
 // La page principale : une carte par appareil
 function afficherListe() {
+  // Tant que le serveur n'est pas connecté : juste le bouton, pas d'appareils
+  document.getElementById("zone-appareils").hidden = !serveurOuvert;
+  document.getElementById("connexion").innerHTML = serveurOuvert
+    ? '<span class="en-ligne">● serveur connecté</span> · adresse pour les appareils : <b>http://' + adresseServeur + '</b>'
+    : '<button class="bouton-activer" onclick="commande(\'/connecter\')">Connecter le serveur</button>';
+
   const enLigne = APPAREILS.filter(a => a.connecte).length;
   document.getElementById("resume").textContent = enLigne + " / " + APPAREILS.length + " en ligne";
 
   let html = "";
+  let chapitre;
   for (const appareil of APPAREILS) {
+    if (appareil.chapitre && appareil.chapitre !== chapitre) {
+      html += "<h2>" + appareil.chapitre + "</h2>";  // titre avant le premier appareil du chapitre
+    }
+    chapitre = appareil.chapitre;
     html += '<div class="carte">';
     html += '<a class="nom" href="appareil.html?nom=' + encodeURIComponent(appareil.nom) + '">' + appareil.nom + ' →</a>';
     html += '<div class="details">' + etatAppareil(appareil) + '<br><span class="gris">' + appareil.connexion + '</span></div>';

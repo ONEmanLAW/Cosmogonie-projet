@@ -2,18 +2,21 @@
 Lancer depuis la racine du projet :  .venv/bin/python dashboard/serveur.py
 Puis ouvrir http://localhost:8000
 
-Ce que les programmes (le rover, plus tard les ESP32...) envoient :
+Ce que les programmes envoient :
     POST /etat            {"nom": "Rover", "connecte": true, "mouvement": "AVANCE"}   (toutes les secondes)
+    WebSocket /ws         les ESP32 : même JSON que /etat, toutes les secondes. Le serveur renvoie
+                          l'état de chaque appareil aux autres ESP32 connectés (ex. Disque -> Stèle).
     POST /image?nom=Rover  une image JPEG de leur caméra                             (~10 fois par seconde)
 Ce que la page demande :
     GET  /etat            état des appareils + programmes lancés + journaux
     GET  /camera?nom=Rover la vidéo de la caméra
     POST /lancer          {"nom": "Rover"}   (boutons Lancer / Arrêter)
     POST /arreter         {"nom": "Rover"}
+    POST /connecter       bouton « Connecter le serveur » : avant ça, les messages des appareils sont refusés
 
 Rien à installer : uniquement la bibliothèque standard de Python.
 """
-import json, os, subprocess, sys, threading, time
+import base64, hashlib, json, os, socket, subprocess, sys, threading, time
 from collections import deque
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs
@@ -33,6 +36,21 @@ etats = {}     # nom de l'appareil -> son dernier état + l'heure où on l'a re�
 en_cours = {}  # nom de l'appareil -> le programme lancé depuis le dashboard
 images = {}    # nom de l'appareil -> la dernière image de sa caméra (JPEG)
 journaux = {}  # "serveur" ou nom de l'appareil -> ses dernières lignes de log
+ouvert = False  # passe à True avec le bouton « Connecter le serveur »
+clients = {}    # nom de l'ESP32 -> sa connexion WebSocket
+verrou = threading.Lock()  # un seul envoi WebSocket à la fois
+
+
+def adresse_ip():
+    """L'IP de ce PC sur le Wi-Fi : celle à mettre dans SERVEUR des ESP32."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("8.8.8.8", 80))  # n'envoie rien : demande juste au système quelle carte réseau il utiliserait
+        return s.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
+    finally:
+        s.close()
 
 
 def noter(source, texte):
@@ -77,6 +95,38 @@ def arreter(nom):
     images.pop(nom, None)
 
 
+def ws_lire(fichier):
+    """Lit un message WebSocket envoyé par un ESP32. None = connexion fermée."""
+    entete = fichier.read(2)
+    if len(entete) < 2 or entete[0] & 0x0F == 8:  # 8 = « je ferme »
+        return None
+    taille = entete[1] & 0x7F
+    if taille == 126:
+        taille = int.from_bytes(fichier.read(2), "big")
+    elif taille == 127:
+        return None  # message énorme : refusé
+    masque = fichier.read(4) if entete[1] & 0x80 else bytes(4)
+    return bytes(b ^ masque[i % 4] for i, b in enumerate(fichier.read(taille)))
+
+
+def ws_envoyer(gestionnaire, donnees):
+    """Envoie un message JSON à un ESP32 (sans masque : seul le client masque)."""
+    corps = json.dumps(donnees, ensure_ascii=False).encode()
+    taille = bytes([len(corps)]) if len(corps) < 126 else bytes([126]) + len(corps).to_bytes(2, "big")
+    with verrou:
+        gestionnaire.wfile.write(bytes([0x81]) + taille + corps)
+
+
+def diffuser(nom, donnees):
+    """Transmet l'état d'un appareil à tous les autres ESP32 connectés."""
+    for autre, gestionnaire in list(clients.items()):
+        if autre != nom:
+            try:
+                ws_envoyer(gestionnaire, {"nom": nom, **donnees})
+            except OSError:
+                pass  # sa propre boucle s'occupera de la déconnexion
+
+
 class Gestionnaire(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=DOSSIER, **kwargs)  # sert les fichiers du dossier dashboard
@@ -85,6 +135,8 @@ class Gestionnaire(SimpleHTTPRequestHandler):
         url = urlparse(self.path)
         if url.path == "/etat":
             self.envoyer_etat()
+        elif url.path == "/ws":
+            self.websocket()
         elif url.path == "/camera":
             self.envoyer_video(parse_qs(url.query).get("nom", [""])[0])
         else:
@@ -99,6 +151,16 @@ class Gestionnaire(SimpleHTTPRequestHandler):
         if longueur > 5_000_000:
             return self.send_error(413, "Trop gros")
         corps = self.rfile.read(longueur)
+
+        if url.path == "/connecter":
+            if self.headers.get("X-Cosmogonie") != "1":  # seule la page du dashboard peut le faire
+                return self.send_error(403)
+            global ouvert
+            ouvert = True
+            noter("serveur", f"Serveur connecté : les appareils envoient à http://{adresse_ip()}:{PORT}")
+            return self.repondre({"ok": True})
+        if url.path in ("/etat", "/image") and not ouvert:
+            return self.send_error(503, "Serveur pas encore connecte (bouton sur le dashboard)")
 
         if url.path == "/image":
             images[parse_qs(url.query).get("nom", [""])[0]] = corps
@@ -122,12 +184,56 @@ class Gestionnaire(SimpleHTTPRequestHandler):
             return self.send_error(404)
         self.repondre({"ok": True})
 
+    def websocket(self):
+        """Un ESP32 reste connecté ici : chaque message = son nouvel état."""
+        if not ouvert:
+            return self.send_error(503, "Serveur pas encore connecte (bouton sur le dashboard)")
+        cle = self.headers.get("Sec-WebSocket-Key")
+        if not cle:
+            return self.send_error(400)
+        self.send_response(101)
+        self.send_header("Upgrade", "websocket")
+        self.send_header("Connection", "Upgrade")
+        self.send_header("Sec-WebSocket-Accept", base64.b64encode(hashlib.sha1(
+            (cle + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11").encode()).digest()).decode())
+        self.end_headers()
+        self.close_connection = True
+        self.connection.settimeout(5)  # l'ESP32 parle toutes les secondes : 5 s de silence = débranché
+
+        nom = None
+        try:
+            while (message := ws_lire(self.rfile)) is not None:
+                try:
+                    donnees = json.loads(message)
+                    nouveau = str(donnees.pop("nom"))
+                except (ValueError, KeyError, AttributeError, TypeError):
+                    noter("serveur", "Message WebSocket invalide")
+                    continue
+                if nom is None:
+                    nom = nouveau
+                    clients[nom] = self
+                    noter("serveur", f"ESP32 connecté : {nom} ({self.client_address[0]})")
+                    for autre, etat in list(etats.items()):  # il reçoit tout de suite l'état des autres
+                        if autre != nom:
+                            ws_envoyer(self, {"nom": autre, **etat["donnees"]})
+                etats[nom] = {"donnees": donnees, "recu": time.time()}
+                diffuser(nom, donnees)
+        except OSError:
+            pass  # débranché, Wi-Fi coupé, ou 5 s sans nouvelles
+        if nom:
+            clients.pop(nom, None)
+            etats.pop(nom, None)
+            noter("serveur", f"ESP32 déconnecté : {nom}")
+            diffuser(nom, {"connecte": False})
+
     def envoyer_etat(self):
         maintenant = time.time()
         appareils = {}
         for nom, etat in etats.items():
             appareils[nom] = {**etat["donnees"], "secondes": round(maintenant - etat["recu"], 1)}
         self.repondre({
+            "ouvert": ouvert,
+            "adresse": f"{adresse_ip()}:{PORT}",
             "appareils": appareils,
             "programmes": {nom: programme_tourne(nom) for nom in PROGRAMMES},
             "journaux": {source: list(lignes) for source, lignes in journaux.items()},
@@ -167,8 +273,9 @@ class Gestionnaire(SimpleHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    # ponytail: écoute seulement sur ce PC (127.0.0.1). Pour les ESP32 en Wi-Fi, passer à "0.0.0.0" (et ajouter un mot de passe).
-    serveur = ThreadingHTTPServer(("127.0.0.1", PORT), Gestionnaire)
+    # "0.0.0.0" : joignable depuis le Wi-Fi, pour les ESP32.
+    # ponytail: pas de mot de passe, n'importe qui sur le même Wi-Fi peut envoyer des états. À ajouter si le réseau est public.
+    serveur = ThreadingHTTPServer(("0.0.0.0", PORT), Gestionnaire)
     noter("serveur", f"Dashboard prêt : http://localhost:{PORT}   (Ctrl+C pour arrêter)")
     try:
         serveur.serve_forever()
