@@ -65,14 +65,18 @@ h2 {
 .attention  { color: #eb3; }
 
 
-/* ----- Boutons ----- */
-button {
+/* ----- Boutons (et le lien « Ouvrir », qui leur ressemble) ----- */
+button, .bouton-lien {
   width: 100px; /* même largeur pour tous les boutons */
   padding: 4px 0;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+button {
   background: #222;
   color: #ddd;
   border: 1px solid #444;
-  border-radius: 4px;
   font: inherit;
   font-size: 13px;
   cursor: pointer;
@@ -106,6 +110,78 @@ button:hover {
 .bouton-activer:hover {
   background: #266133;
   border-color: #5c5;
+}
+
+.bouton-lien {
+  width: 100px; /* même largeur pour tous les boutons */
+  padding: 4px 0;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+button {
+  background: #222;
+  color: #ddd;
+  border: 1px solid #444;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: #888;
+}
+
+/* Bouton rouge : Désactiver / Arrêter */
+.bouton-desactiver {
+  background: #5a1d1d;
+  border-color: #a33;
+  color: #fcc;
+  font-weight: 600;
+}
+
+.bouton-desactiver:hover {
+  background: #7a2525;
+  border-color: #e55;
+}
+
+/* Bouton vert : Activer / Lancer */
+.bouton-activer {
+  background: #1d4a26;
+  border-color: #3a3;
+  color: #cfc;
+  font-weight: 600;
+}
+
+.bouton-activer:hover {
+  background: #266133;
+  border-color: #5c5;
+}
+
+.bouton-lien {
+  display: inline-block;
+  border: 1px solid #3a3;
+  text-align: center;
+  text-decoration: none;
+}
+
+
+/* Choix de la caméra + bouton, côte à côte, collés à droite */
+.commandes {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.choix-camera {
+  padding: 3px 4px;
+  background: #222;
+  color: #ddd;
+  border: 1px solid #444;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
 }
 
 
@@ -203,12 +279,138 @@ a {
   height: auto;
 }
 
-/* Petit écran : l'un sous l'autre */
+/* Atomes : caméra | schéma de la molécule | journal */
+.vue-appareil.avec-schema {
+  grid-template-columns: 3fr minmax(260px, 1.3fr) 1.5fr;
+}
+
+.schema {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  background: #000;
+  border: 1px solid #222;
+  border-radius: 4px;
+  overflow: auto;
+}
+
+.schema-dessin {
+  width: 100%;
+  flex: none;
+}
+
+.schema-etapes {
+  margin: 0;
+  padding-left: 22px;
+  line-height: 2;
+  color: #777;
+}
+
+.schema-etapes .fait     { color: #5c5; }
+.schema-etapes .fait::after { content: "  ✓"; }
+.schema-etapes .en-cours { color: #eee; font-weight: 600; }
+
+.schema-message {
+  margin: 0;
+  color: #eb3;
+}
+
+/* Le grand « réussi » : apparaît d'un coup, en vert */
+.schema-reussi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding: 20px 12px;
+  background: #13361b;
+  border: 2px solid #5c5;
+  border-radius: 8px;
+  color: #cfc;
+  text-align: center;
+  animation: apparition 0.5s ease-out;
+}
+
+.schema-reussi strong {
+  font-size: 22px;
+  color: #fff;
+}
+
+.schema-reussi-icone {
+  width: 48px;
+  height: 48px;
+  line-height: 48px;
+  border-radius: 50%;
+  background: #5c5;
+  color: #0b0b10;
+  font-size: 28px;
+  font-weight: 700;
+}
+
+@keyframes apparition {
+  from { opacity: 0; transform: scale(0.8); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* La caméra s'entoure de vert quand c'est réussi */
+.camera.camera-reussie {
+  border: 3px solid #5c5;
+}
+
+/* ----- « Ce que le rover entend » : une ligne par phrase ----- */
+.paroles {
+  height: 200px;
+  overflow: auto;
+  padding: 10px;
+  background: #000;
+  border: 1px solid #222;
+  border-radius: 4px;
+  color: #666;
+}
+
+.parole {
+  display: flex;
+  flex-wrap: wrap;  /* phrase longue : l'ordre passe à la ligne au lieu d'écraser la phrase */
+  gap: 4px 12px;
+  align-items: baseline;
+  padding: 4px 0;
+  border-bottom: 1px solid #151515;
+}
+
+.parole-heure  { color: #666; font-size: 12px; }
+.parole-texte  { color: #eee; font-size: 15px; flex: 1 1 250px; }
+.parole-ordre  { color: #5c5; font-weight: 600; }
+.parole-ordre.stop   { color: #e55; }
+.parole-ordre.aucun  { color: #777; font-weight: normal; }
+
+/* Dans le dialogue : ce que fait le rover, en retrait et en bleu */
+.parole-rover .parole-texte { color: #7ab; font-size: 13px; padding-left: 24px; }
+
+.telecharger {
+  margin-left: 10px;
+  font-size: 13px;
+  font-weight: normal;
+}
+
+/* Sur la page du micro : prend toute la hauteur, à la place de la caméra */
+.paroles-pleine-hauteur {
+  box-sizing: border-box;
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+
+/* ----- Petit écran : tout l'un sous l'autre, avec des hauteurs fixes ----- */
 @media (max-width: 800px) {
   .page-appareil { height: auto; }
-  .vue-appareil { grid-template-columns: 1fr; }
+  .vue-appareil, .vue-appareil.avec-schema { grid-template-columns: 1fr; }
+  .schema { flex: none; }
   .camera { aspect-ratio: 4 / 3; flex: none; }
-  .vue-appareil .journal { height: 250px; flex: none; }
+  .vue-appareil .journal, .paroles-pleine-hauteur { height: 250px; flex: none; }
 }
 
 /* Un élément caché par le script reste caché, même s'il a un style display */

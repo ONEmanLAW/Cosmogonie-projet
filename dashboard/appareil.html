@@ -15,12 +15,31 @@
     <div class="fiche" id="fiche"></div>
   </header>
 
-  <!-- En dessous : caméra à gauche, journal à droite, sans avoir à défiler -->
+  <!-- En dessous : caméra à gauche (ou le dialogue, pour le micro), journal à droite, sans avoir à défiler -->
   <main class="vue-appareil">
     <section>
-      <h2>Caméra</h2>
+      <h2 id="titre-vue">Caméra</h2>
+      <!-- Pour le micro : tout ce qu'on a dit + ce qu'a fait le rover, depuis le lancement du serveur -->
+      <h2 id="titre-dialogue" hidden>Dialogue
+        <a class="telecharger" href="/dialogue.txt" download>télécharger (.txt)</a></h2>
       <img class="camera" id="camera" alt="Caméra du rover">
       <p class="camera camera-eteinte" id="camera-eteinte">Caméra éteinte : clique sur Lancer.</p>
+      <div class="paroles paroles-pleine-hauteur" id="dialogue" hidden></div>
+    </section>
+
+    <!-- Atomes : la molécule à construire, les étapes validées, et « réussi » à la fin -->
+    <section id="schema" hidden>
+      <h2 id="titre-schema">Molécule</h2>
+      <div class="schema">
+        <svg class="schema-dessin" id="schema-dessin" viewBox="0 0 260 110"></svg>
+        <ol class="schema-etapes" id="schema-etapes"></ol>
+        <p class="schema-message" id="schema-message"></p>
+        <div class="schema-reussi" id="schema-reussi" hidden>
+          <span class="schema-reussi-icone">✓</span>
+          <strong id="schema-reussi-titre">Réussi !</strong>
+          <span>La molécule est complète.</span>
+        </div>
+      </div>
     </section>
 
     <section>

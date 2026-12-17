@@ -1,0 +1,18 @@
+Fonds sonores de Parabole : sonifications de la NASA (Chandra). Le fond utilisé se choisit dans ../reglages.js (fond.fichier).
+
+westerlund2.m4a    (64 s) amas d'étoiles Westerlund 2 : cordes pincées et frottées, cloches. Doux, féerique. Fond par défaut.
+                   https://chandra.harvard.edu/sound/wd2.html
+tourbillon-m51.m4a (32 s) galaxie du Tourbillon (M51) : notes d'une gamme mineure, bourdon grave, petites notes claires.
+                   https://chandra.harvard.edu/sound/m51.html
+oeil-de-chat.m4a   (35 s) nébuleuse de l'Œil de chat (NGC 6543), lumière visible : bourdonnement grave et lisse, très calme.
+                   https://chandra.harvard.edu/sound/ngc6543.html
+orion.mp3          (36 s) nébuleuse d'Orion (album « baby stars », 2026). L'ancien fond.
+                   https://chandra.harvard.edu/photo/2026/sonify12/animations.html
+
+Les .m4a sont la piste son des vidéos .mp4 de ces pages (son seul, réencodé en AAC 112 kbit/s).
+
+Crédit à afficher : NASA/CXC/SAO/K.Arcand, SYSTEM Sounds (M. Russo, A. Santaguida)
+Conditions : https://chandra.harvard.edu/photo/image_use.html (pas de copyright revendiqué, citer NASA/SAO ;
+en cas de doute pour une expo : cxcpub@cfa.harvard.edu).
+
+Pour changer de fond : déposer un autre fichier ici (mp3 ou m4a) et modifier fond.fichier dans ../reglages.js.
