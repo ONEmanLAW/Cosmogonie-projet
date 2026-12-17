@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101513">
+  <title>RVR+ · Télécommande</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101513;--panel:#171e1b;--panel2:#202925;--line:#303b35;--text:#eff4ee;--muted:#a0ada4;--green:#b7f36b;--green2:#89ca42;--red:#ff706c}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#2c3b2e 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
+    .app{width:min(100%,760px)}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:var(--green);color:#182014;display:grid;place-items:center;font-size:23px;font-weight:900}.eyebrow{margin:0;color:var(--muted);font-size:12px;letter-spacing:.13em;text-transform:uppercase}.brand h1{font-size:20px;line-height:1.2;margin:3px 0 0}.connection-group{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 10px;color:var(--muted);font-size:12px;display:flex;align-items:center;gap:7px;white-space:nowrap}.dot{width:8px;height:8px;border-radius:50%;background:#69766d}.pill.on{color:var(--green);border-color:#50623e}.pill.on .dot{background:var(--green);box-shadow:0 0 10px #b7f36b88}
+    .card{background:linear-gradient(145deg,#1c2420,#151b18);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,5vw,42px);box-shadow:0 24px 70px #0005}.hero{text-align:center}.hero h2{font-size:clamp(27px,5vw,40px);letter-spacing:-.04em;margin:4px 0 8px}.hero p{margin:0;color:var(--muted)}
+    .controls{display:flex;justify-content:center;gap:12px;margin:27px 0 24px;flex-wrap:wrap}.button{appearance:none;border:0;border-radius:14px;padding:14px 19px;font:700 15px system-ui;cursor:pointer;transition:transform .15s,filter .15s}.button:hover{filter:brightness(1.07);transform:translateY(-1px)}.button:active{transform:translateY(1px)}.button:disabled{opacity:.45;cursor:not-allowed;transform:none}.primary{background:var(--green);color:#182014;min-width:190px}.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}.danger{color:#ffd4d2;background:#382321;border:1px solid #6b3835}
+    .sequence{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:22px 0 26px}.step{min-height:74px;border-radius:13px;border:1px solid var(--line);background:#121815;display:grid;align-content:center;justify-items:center;gap:3px;color:var(--muted);font-size:12px}.step b{font-size:19px;color:var(--text)}.step.active{border-color:var(--green2);background:#293621;color:var(--green)}.step.done{opacity:.58}.settings{display:grid;grid-template-columns:1fr 1fr;gap:14px}.setting{border:1px solid var(--line);border-radius:15px;background:#121815;padding:15px 16px}.setting label{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);margin-bottom:10px}.setting output{font-weight:700;color:var(--text)}input[type=range]{width:100%;accent-color:var(--green)}.footnote{font-size:12px;color:var(--muted);margin:15px 2px 0}.status{border-top:1px solid var(--line);padding-top:17px;margin-top:22px;display:flex;gap:10px;align-items:flex-start;color:var(--muted);font-size:13px;min-height:42px}.status strong{color:var(--text);font-weight:600}.status .status-icon{color:var(--green);font-size:17px;line-height:1.2}.impact-notice{display:flex;gap:12px;align-items:flex-start;margin-top:17px;padding:15px 16px;border-radius:14px;background:#1f2c20;border:1px solid #577043;color:#e3f6d5;font-size:14px}.impact-notice[hidden]{display:none}.impact-notice .impact-icon{font-size:20px;line-height:1}.impact-notice strong{display:block;color:#c5f58e;margin-bottom:2px}.impact-notice.pending{background:#2b291c;border-color:#70643a;color:#eee4bd}.impact-notice.pending strong{color:#f5dc82}.impact-notice.error{background:#382321;border-color:#6b3835;color:#ffd4d2}.impact-notice.error strong{color:#ffaaa6}.notice{margin:19px 0 0;padding:13px 15px;border-radius:12px;background:#25261d;border:1px solid #4a4935;color:#d4d0b1;font-size:12px}.notice b{color:#f2e7a5}.bottom{text-align:center;color:#718077;font-size:12px;margin-top:17px}.kbd{font:600 12px ui-monospace,monospace;border:1px solid #58645c;border-bottom-width:2px;border-radius:5px;padding:2px 7px;color:var(--text)}
+    .esp-signal{margin:9px 2px 0;padding:10px 12px;background:#121815;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px}.esp-signal b{color:var(--text)}
+    .shock-monitor{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:13px 0 0;padding:15px 16px;border:1px solid var(--line);border-radius:14px;background:#121815}.shock-copy small{display:block;color:var(--muted);font-size:10px;letter-spacing:.13em;text-transform:uppercase}.shock-copy strong{display:block;margin-top:3px;color:var(--text);font-size:15px}.shock-copy span{display:block;margin-top:2px;color:var(--muted);font-size:12px}.shock-badge{flex:none;padding:6px 9px;border-radius:999px;background:#30362f;color:#c3cdc4;font-size:10px;font-weight:800;letter-spacing:.08em}.shock-monitor.listening{border-color:#655d35;background:#211f17}.shock-monitor.listening .shock-badge{background:#574b24;color:#ffdf7b}.shock-monitor.received{border-color:#577043;background:#1f2c20}.shock-monitor.received .shock-badge{background:#344a26;color:#c5f58e}.shock-monitor.disconnected .shock-badge{background:#30362f;color:#a0ada4}
+    @media(max-width:540px){body{padding:15px}.top{align-items:flex-start}.sequence{grid-template-columns:repeat(3,1fr)}.step{min-height:61px}.settings{grid-template-columns:1fr}.controls{margin:21px 0}.primary{flex:1}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <div class="brand"><div class="logo">R</div><div><p class="eyebrow">Commande Bluetooth</p><h1>Sphero RVR+</h1></div></div>
+      <div class="connection-group"><div class="pill" id="connectionPill"><span class="dot"></span><span id="connectionText">RVR+ déconnecté</span></div><div class="pill" id="espPill"><span class="dot"></span><span id="espText">Bouton déconnecté</span></div></div>
+    </header>
+    <section class="card">
+      <div class="hero"><p class="eyebrow">Séquence rapide</p><h2>Un petit tour sur place.</h2><p>45° à droite, puis 45° à gauche — trois fois.</p></div>
+      <div class="controls">
+        <button class="button primary" id="connectBtn">Connecter le RVR+</button>
+        <button class="button secondary" id="connectEspBtn">Connecter le bouton (USB)</button>
+        <button class="button secondary" id="runBtn" disabled>Lancer la séquence <span class="kbd">Espace</span></button>
+        <button class="button danger" id="stopBtn" disabled>■ &nbsp;Arrêter</button>
+      </div>
+      <p class="footnote" >Connecte le RVR+ en Bluetooth, puis le bouton (ESP32) en USB. Quand les deux voyants en haut sont verts, appuyer sur le bouton lance la rotation du RVR+.</p>
+      <div class="shock-monitor disconnected" id="shockMonitor" role="status" aria-live="polite"><div class="shock-copy"><small>Réception du bouton par la page</small><strong id="shockState">Bouton déconnecté</strong><span id="shockDetail">Branche l’ESP32 en USB, ferme Thonny, puis connecte le bouton.</span></div><span class="shock-badge" id="shockBadge">HORS LIGNE</span></div>
+      <div class="esp-signal" id="espSignal" role="status" aria-live="polite">ESP32 : pas encore connecté.</div>
+      <div class="sequence" id="sequence" aria-label="Progression de la séquence"></div>
+      <div class="settings">
+        <div class="setting"><label for="speed"><span>Puissance des chenilles</span><output id="speedOut">70 / 255</output></label><input id="speed" type="range" min="30" max="150" value="70"></div>
+        <div class="setting"><label for="duration"><span>Durée estimée pour 45°</span><output id="durationOut">300 ms</output></label><input id="duration" type="range" min="100" max="900" step="10" value="300"></div>
+      </div>
+      <p class="footnote">Si le rover tourne trop ou pas assez, ajuste la durée et relance. La rotation dépend de la surface et de la charge de la batterie.</p>
+      <div class="status" role="status" aria-live="polite"><span class="status-icon" id="statusIcon">●</span><span id="statusText"><strong>Prêt.</strong> Allume le rover et connecte-le pour commencer.</span></div>
+      <div class="impact-notice" id="impactNotice" role="status" aria-live="assertive" hidden><span class="impact-icon" id="impactIcon">⚡</span><span><strong id="impactTitle">Bouton appuyé</strong><span id="impactText"></span></span></div>
+      <div class="notice"><b>À savoir :</b> utilise Chrome ou Edge sur ordinateur et connecte le RVR+ et le bouton. Thonny doit être fermé, car un seul programme à la fois peut utiliser le port USB de l’ESP32. Garde le RVR+ sur une surface dégagée ; le bouton rouge l’arrête.</div>
+    </section>
+    <footer class="bottom">Connexion directe depuis ce navigateur · Aucun compte requis</footer>
+  </main>
+<script>
+(()=>{
+  const UUID={service:'00010001-574f-4f20-5370-6865726f2121',api:'00010002-574f-4f20-5370-6865726f2121',antiService:'00020001-574f-4f20-5370-6865726f2121',anti:'00020005-574f-4f20-5370-6865726f2121'};
+  const $=id=>document.getElementById(id);let device=null,api=null,espPort=null,espReader=null,espReady=false,espLoop=null,pressCount=0,busy=false,cancelRun=false,seq=0;
+  const steps=[['↻','Droite'],['↺','Gauche'],['↻','Droite'],['↺','Gauche'],['↻','Droite'],['↺','Gauche']];
+  const sequence=$('sequence');steps.forEach(([icon,label],i)=>{const el=document.createElement('div');el.className='step';el.id='step'+i;el.innerHTML=`<b>${icon}</b><span>${label} · 45°</span>`;sequence.append(el)});
+  function status(html,icon='●'){ $('statusText').innerHTML=html;$('statusIcon').textContent=icon }
+  function impactNotice(kind,title,message,icon='⚡'){$('impactNotice').hidden=false;$('impactNotice').className=`impact-notice ${kind||''}`;$('impactTitle').textContent=title;$('impactText').textContent=message;$('impactIcon').textContent=icon}
+  function shockState(state,title,detail,badge){$('shockMonitor').className=`shock-monitor ${state}`;$('shockState').textContent=title;$('shockDetail').textContent=detail;$('shockBadge').textContent=badge}
+  function announceCompletion(){if(!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance('Bienvenue... dans la session de travail... de HERVER.');utterance.lang='fr-FR';utterance.rate=0.80;utterance.pitch=0.48;utterance.volume=1;const voices=window.speechSynthesis.getVoices();const french=voices.filter(v=>/^fr(-|_)?(FR)?/i.test(v.lang)||/french|français/i.test(v.name));const regional=french.find(v=>/toulouse|occitan|midi/i.test(v.name));const masculine=french.find(v=>/male|homme|thomas|henri|paul|nicolas|antoine|alain/i.test(v.name));if(regional||masculine||french[0])utterance.voice=regional||masculine||french[0];window.speechSynthesis.speak(utterance)}
+  function connected(on){$('connectionPill').classList.toggle('on',on);$('connectionText').textContent=on?(device?.name||'RVR+ connecté'):'RVR+ déconnecté';$('connectBtn').textContent=on?'Reconnecter le RVR+':'Connecter le RVR+';$('runBtn').disabled=!on||busy;$('stopBtn').disabled=!on}
+  function espConnected(on){$('espPill').classList.toggle('on',on);$('espText').textContent=on?'Bouton connecté':'Bouton déconnecté';$('connectEspBtn').textContent=on?'Reconnecter le bouton (USB)':'Connecter le bouton (USB)'}
+  function setBusy(on){busy=on;$('runBtn').disabled=!device?.gatt?.connected||on}
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  function frame(did,cid,data=[]){
+    // API Sphero v2 : flag 0x18 = activité + adresse cible, cible 0x02 = contrôleur RVR.
+    const body=[0x18,0x02,did,cid,seq++&255,...data];let sum=body.reduce((a,b)=>a+b,0)&255;body.push((~sum)&255);
+    const out=[0x8d];for(const b of body){if(b===0x8d)out.push(0xab,0x05);else if(b===0xd8)out.push(0xab,0x50);else if(b===0xab)out.push(0xab,0x23);else out.push(b)}out.push(0xd8);return new Uint8Array(out)
+  }
+  // Liaison USB avec l'ESP32 : main.py envoie BOUTON_PRET au démarrage et BOUTON_APPUYE à chaque appui.
+  function onEspLine(line){
+    if(!line)return;
+    if(line.includes('BOUTON_PRET')){espReady=true;espConnected(true);shockState('listening','En attente d’un appui','Le script de l’ESP32 tourne, la page écoute le bouton.','EN ÉCOUTE');$('espSignal').textContent='ESP32 : prêt.';status(`<strong>Bouton connecté.</strong> ${device?.gatt?.connected?'Appuie dessus pour lancer le RVR+.':'Connecte maintenant le RVR+.'}`,'✓');return}
+    if(line.includes('BOUTON_APPUYE')){onButtonPress();return}
+    $('espSignal').textContent=`ESP32 : ${line}`;
+  }
+  function onButtonPress(){
+    const at=new Date().toLocaleTimeString('fr-FR');pressCount++;
+    shockState('received','Bouton appuyé',`Appui n° ${pressCount} reçu à ${at}.`,'APPUI REÇU');
+    if(busy)return;
+    if(!api||!device?.gatt?.connected){impactNotice('pending','Bouton appuyé','Le RVR+ n’est pas connecté, donc l’ordre de rotation n’a pas été envoyé.','⚠');status('<strong>Appui reçu.</strong> Connecte le RVR+ pour qu’il puisse tourner.','⚡');return}
+    impactNotice('pending','Bouton appuyé','Envoi de l’ordre de rotation au RVR+…','⚡');run('button');
+  }
+  async function readEsp(port){
+    const decoder=new TextDecoder();let buffer='';
+    try{
+      while(port.readable&&espPort===port){
+        const reader=espReader=port.readable.getReader();
+        try{for(;;){const{value,done}=await reader.read();if(done)return;buffer+=decoder.decode(value,{stream:true});const lines=buffer.split(/\r?\n/);buffer=lines.pop().slice(-500);for(const line of lines)onEspLine(line.trim())}}
+        catch(e){if(e.name==='NetworkError')return;console.info('Lecture USB',e)}
+        finally{reader.releaseLock()}
+      }
+    }finally{
+      try{await port.close()}catch{}
+      if(espPort===port){espPort=null;espReader=null;espReady=false;espConnected(false);shockState('disconnected','Bouton déconnecté','Vérifie le câble USB, puis reconnecte le bouton.','HORS LIGNE');$('espSignal').textContent='ESP32 : déconnecté.'}
+    }
+  }
+  async function closeEsp(){const loop=espLoop;if(!espPort)return;espPort=null;espReady=false;espConnected(false);try{await espReader?.cancel()}catch{}await loop}
+  async function send(did,cid,data=[]){if(!api||!device?.gatt?.connected)throw new Error('Le rover est déconnecté.');const bytes=frame(did,cid,data);if(api.properties.writeWithoutResponse)await api.writeValueWithoutResponse(bytes);else await api.writeValue(bytes)}
+  async function stopMotors(){if(api&&device?.gatt?.connected)await send(0x16,0x01,[0,0,0,0])}
+  async function disconnect(){try{if(api&&device?.gatt?.connected)await stopMotors()}catch{}if(device?.gatt?.connected)device.gatt.disconnect();api=null;connected(false)}
+  $('connectBtn').addEventListener('click',async()=>{
+    if(!navigator.bluetooth){status('<strong>Bluetooth Web indisponible.</strong> Ouvre la page dans Chrome ou Edge, depuis localhost ou HTTPS.','!');return}
+    try{
+      $('connectBtn').disabled=true;status('<strong>Choisis ton rover</strong> dans la fenêtre Bluetooth.','…');
+      device=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'RV-'}],optionalServices:[UUID.service,UUID.antiService,'battery_service']});
+      device.addEventListener('gattserverdisconnected',()=>{api=null;connected(false);status('<strong>Connexion perdue.</strong> Tu peux reconnecter le rover.','!')});
+      const server=await device.gatt.connect();
+      // Handshake de sécurité BLE du firmware RVR/RVR+.
+      try{const antiSvc=await server.getPrimaryService(UUID.antiService);const anti=await antiSvc.getCharacteristic(UUID.anti);await anti.writeValue(new TextEncoder().encode('usetheforce...band'))}catch(e){console.info('Handshake BLE non exposé par ce firmware',e)}
+      const svc=await server.getPrimaryService(UUID.service);api=await svc.getCharacteristic(UUID.api);connected(true);status(`<strong>RVR+ connecté.</strong> ${espReady?'Appuie sur le bouton pour lancer la rotation.':'Connecte maintenant le bouton en USB.'}`,'✓')
+    }catch(e){if(e.name!=='NotFoundError')status(`<strong>Connexion impossible.</strong> ${e.message||'Vérifie que le rover est allumé et à proximité.'}`,'!')}
+    finally{$('connectBtn').disabled=false}
+  });
+  $('connectEspBtn').addEventListener('click',async()=>{
+    if(!navigator.serial){status('<strong>Port USB inaccessible.</strong> Ouvre la page dans Chrome ou Edge sur ordinateur, avec « Lancer le site.bat ».','!');return}
+    $('connectEspBtn').disabled=true;
+    try{
+      status('<strong>Choisis l’ESP32</strong> dans la fenêtre (souvent CP210x, CH340 ou USB Serial).','…');
+      const port=await navigator.serial.requestPort();await closeEsp();
+      await port.open({baudRate:115200});espPort=port;espReady=false;
+      try{await port.setSignals({dataTerminalReady:true,requestToSend:true})}catch(e){console.info('Signaux USB',e)}
+      espLoop=readEsp(port);shockState('listening','Démarrage du script…','La page relance main.py sur l’ESP32.','DÉMARRAGE');
+      // Ctrl-C, Ctrl-C, Ctrl-B puis Ctrl-D : redémarre MicroPython, qui relance main.py. Deux essais au cas où la carte démarre encore.
+      for(let i=0;i<2&&!espReady&&espPort===port;i++){await sleep(1200);if(espReady||espPort!==port)break;const writer=port.writable.getWriter();try{for(const code of [3,3,2,4]){await writer.write(new Uint8Array([code]));await sleep(100)}}finally{writer.releaseLock()}for(let t=0;t<25&&!espReady&&espPort===port;t++)await sleep(100)}
+      if(!espReady&&espPort===port){shockState('disconnected','Script introuvable sur l’ESP32','Enregistre main.py sur l’ESP32 avec Thonny, ferme Thonny, puis reconnecte le bouton.','À VÉRIFIER');status('<strong>L’ESP32 est branché, mais main.py ne répond pas.</strong> Vérifie qu’il est bien enregistré sur la carte.','!')}
+    }catch(e){if(e.name==='NotFoundError')status('<strong>Aucun port choisi.</strong> Vérifie que l’ESP32 est branché en USB.','!');else status('<strong>Connexion du bouton impossible.</strong> Ferme Thonny, débranche et rebranche l’ESP32, puis réessaie.','!');console.info('Connexion ESP32',e)}
+    finally{$('connectEspBtn').disabled=false}
+  });
+  async function run(source='manual'){if(busy||!api||!device?.gatt?.connected)return;if(source!=='button')$('impactNotice').hidden=true;cancelRun=false;setBusy(true);document.querySelectorAll('.step').forEach(e=>e.classList.remove('active','done'));const power=Number($('speed').value),duration=Number($('duration').value);let impactOrderSent=false;status('<strong>Séquence en cours.</strong> Le rover tourne sur place…','↻');
+    try{for(let i=0;i<steps.length;i++){
+      if(cancelRun||!device?.gatt?.connected)break;const right=i%2===0;const leftMode=right?1:2,rightMode=right?2:1;const el=$('step'+i);el.classList.add('active');
+      await send(0x16,0x01,[leftMode,power,rightMode,power]);if(source==='button'&&i===0){impactOrderSent=true;impactNotice('','Bouton appuyé — ordre envoyé au RVR+','La transmission BLE a réussi et la séquence de rotation vient de démarrer.','✓')}await sleep(duration);await stopMotors();el.classList.remove('active');el.classList.add('done');await sleep(130)
+    }
+      if(cancelRun)status('<strong>Séquence arrêtée.</strong> Les chenilles sont à l’arrêt.','■');else{status('<strong>Terminé.</strong> Trois allers-retours effectués. Annonce vocale en cours.','✓');announceCompletion()}
+    }catch(e){try{await stopMotors()}catch{}if(source==='button')impactNotice('error',impactOrderSent?'Bouton appuyé — séquence interrompue':'Bouton appuyé — envoi échoué',impactOrderSent?`La première commande a été envoyée, mais la suite s’est interrompue : ${e.message}`:`L’envoi au RVR+ a échoué : ${e.message}`,'!');status(`<strong>Erreur pendant le mouvement.</strong> ${e.message}`,'!')}
+    finally{setBusy(false)}
+  }
+  $('runBtn').addEventListener('click',run);$('stopBtn').addEventListener('click',async()=>{cancelRun=true;try{await stopMotors();status('<strong>Arrêt envoyé.</strong>','■')}catch(e){status('<strong>Arrêt impossible.</strong> Vérifie la connexion.','!')}});
+  window.addEventListener('keydown',e=>{if(e.code!=='Space'||e.repeat)return;const tag=document.activeElement?.tagName;if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;e.preventDefault();run()});
+  $('speed').addEventListener('input',e=>$('speedOut').value=`${e.target.value} / 255`);$('duration').addEventListener('input',e=>$('durationOut').value=`${e.target.value} ms`);
+  window.addEventListener('pagehide',()=>{if(api&&device?.gatt?.connected)stopMotors().catch(()=>{})});connected(false)
+})();
+</script>
+</body>
+</html>
