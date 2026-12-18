@@ -32,8 +32,9 @@ Pour arrêter : **Ctrl+C** dans le terminal (ou fermer la fenêtre).
 
 - **Lancer / Arrêter** : démarre ou coupe le programme d'un appareil (Rover, Atomes, Micro). Parabole est une page web :
   son bouton s'appelle **« Ouvrir »**.
-- La ligne du rover se met à jour toute seule :
-  🔴 programme pas lancé · 🟡 démarrage / recherche du rover en Bluetooth · 🟢 en ligne · AVANCE (ou TOURNE, VOLANT…)
+- Les appareils sont rangés par chapitre. Chaque carte se met à jour toute seule, avec une couleur = un sens :
+  🟢 en marche / connecté · 🟠 démarrage, ou cherche l'appareil · 🔴 arrêté sur une erreur (la raison est écrite dessous) ·
+  ⚪ arrêté / pas connecté (normal). À côté : ce que fait l'appareil (AVANCE, fermé, étape 1 / 3…).
 - **Clique sur « Rover »** : caméra en direct + journal du rover (ses messages et ses erreurs).
 - En bas de la page principale : le journal du serveur.
 - **Clique sur « Atomes »** (Chapitre 1) : caméra + schéma de la molécule de CO₂ à construire avec les cubes de papier
@@ -53,7 +54,7 @@ Pour arrêter : **Ctrl+C** dans le terminal (ou fermer la fenêtre).
   Le dashboard montre « signal 64 % » ou « signal capté ✓ » tant que la page est ouverte.
 - **Clique sur « Micro »** : l'encart **Dialogue** = tout ce qu'on a dit depuis le lancement du serveur, l'ordre
   compris, et ce que le rover a fait (▶ AVANCE 2 s, ⏸ pause, ■ stop...). Lien « télécharger (.txt) » pour le garder.
-- **« Ce que le rover entend »** (page principale) : les dernières phrases entendues et l'ordre compris, pour toute l'équipe.
+- **Carte « Micro »** (page principale) : la dernière phrase entendue et l'ordre compris, pour toute l'équipe.
   Le programme du micro y envoie tout, qu'il soit lancé par le bouton Lancer ou depuis un terminal.
 - En bas de la page principale : le journal du serveur.
 
@@ -89,7 +90,7 @@ Cosmogonie-projet/
 │
 ├── dashboard/                 ← le site pour voir et piloter les appareils
 │   ├── serveur.py             ← le serveur : lance les programmes, reçoit leur état
-│   ├── index.html             ← page principale : un tableau par chapitre + journal du serveur
+│   ├── index.html             ← page principale : les appareils par chapitre + journal du serveur (replié)
 │   ├── appareil.html          ← page d'un appareil : caméra en direct + son journal
 │   ├── notice.html            ← notice pour brancher un ESP32 : Wi-Fi, IP et port de chaque salle
 │   ├── pinceau.html, .js      ← tableau du pinceau : point rouge + lettre T qui s'allume, Bravo à la fin

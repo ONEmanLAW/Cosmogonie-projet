@@ -21,21 +21,43 @@ let adresseServeur = "";
 const NOM_PAGE = new URLSearchParams(location.search).get("nom");
 
 
-// Le texte de la colonne « État »
-function etatAppareil(appareil) {
-  if (appareil.visiteur && !appareil.envoieDesMessages) {
-    return '<span class="hors-ligne">● page pas ouverte</span>';
+// Un texte venu d'un appareil, affiché tel quel (pas interprété comme du HTML)
+function echapper(texte) {
+  const div = document.createElement("div");
+  div.textContent = texte == null ? "" : String(texte);
+  return div.innerHTML;
+}
+
+
+// L'état d'un appareil en une couleur + quelques mots. Une couleur = un sens, partout :
+// vert « ok » = ça marche · orange « attente » = ça démarre ou attend quelque chose · rouge « erreur » = planté
+// gris « arret » = éteint, c'est normal
+function statut(appareil) {
+  if (appareil.connecte) {
+    return { classe: "ok", texte: appareil.visiteur ? "Page ouverte" : appareil.aUnProgramme ? "En marche" : "Connecté" };
+  }
+  if (appareil.visiteur) {
+    return { classe: "arret", texte: "Page fermée" };
   }
   if (appareil.programmeTourne && !appareil.envoieDesMessages) {
-    return '<span class="attention">● démarrage du programme…</span>';
+    return { classe: "attente", texte: "Démarrage…" };
   }
-  if (!appareil.envoieDesMessages) {
-    return '<span class="hors-ligne">● programme pas lancé</span>';
+  if (appareil.envoieDesMessages) {
+    // le programme tourne mais l'appareil ne répond pas encore (ex. le rover cherché en Bluetooth)
+    return { classe: "attente", texte: "Cherche l'appareil…" };
   }
-  if (!appareil.connecte) {
-    return '<span class="attention">● programme lancé, appareil pas encore connecté</span>';
+  const journal = journaux[appareil.nom] || [];
+  if (appareil.aUnProgramme && (journal[journal.length - 1] || "").includes("✘")) {
+    return { classe: "erreur", texte: "Arrêté sur une erreur" };
   }
-  return '<span class="en-ligne">● en ligne</span> · ' + appareil.mouvement;
+  return { classe: "arret", texte: appareil.aUnProgramme ? "Arrêté" : "Pas connecté" };
+}
+
+
+// La pastille d'état : ● En marche
+function etatAppareil(appareil) {
+  const etat = statut(appareil);
+  return '<span class="statut statut-' + etat.classe + '">' + etat.texte + "</span>";
 }
 
 
@@ -46,8 +68,8 @@ function boutonAppareil(appareil) {
   }
   if (appareil.visiteur) {
     // Une page web : elle s'ouvre dans un nouvel onglet (sur l'écran du visiteur), rien à lancer
-    return '<span class="commandes"><a class="bouton-activer bouton-lien" href="' + appareil.visiteur +
-           '" target="_blank">Ouvrir</a></span>';
+    return '<span class="commandes"><a class="bouton bouton-lien" href="' + appareil.visiteur +
+           '" target="_blank">Ouvrir la page ↗</a></span>';
   }
   if (!appareil.aUnProgramme) {
     return "";  // un ESP32 : rien à lancer depuis le PC
@@ -84,7 +106,7 @@ function choixCamera(appareil) {
   if (!liste.some(c => c.numero === choisie)) {
     liste.push({ numero: choisie, nom: "caméra " + choisie + " (absente)" });  // choisie avant, débranchée depuis
   }
-  let html = '<select class="choix-camera" title="Quelle caméra filme ?" ' +
+  let html = '<label class="champ-camera">Caméra <select class="choix-camera" ' +
              'onchange="changerCamera(\'' + appareil.nom + '\', this.value)">';
   for (const camera of liste) {
     const option = document.createElement("option");  // le nom vient de l'ordinateur : on l'échappe
@@ -93,7 +115,7 @@ function choixCamera(appareil) {
     if (camera.numero === choisie) option.setAttribute("selected", "");
     html += option.outerHTML;
   }
-  return html + "</select>";
+  return html + "</select></label>";
 }
 
 // Changer de caméra pendant que le programme tourne : on le relance avec la nouvelle
@@ -258,6 +280,8 @@ function afficherAppareil() {
     return;
   }
   document.getElementById("titre").textContent = appareil.nom;
+  document.getElementById("chapitre").textContent = appareil.chapitre + " · " + appareil.connexion;
+  document.title = "Cosmogonie · " + appareil.nom;
   remplacerSiChange(document.getElementById("fiche"), etatAppareil(appareil) + " " + boutonAppareil(appareil));
 
   // La caméra : visible seulement quand le programme tourne
@@ -271,6 +295,15 @@ function afficherAppareil() {
   eteinte.textContent = messageCameraEteinte(appareil);
 
   if (appareil.schema) afficherSchema(appareil);
+
+  // Un ESP32 (ni caméra ni micro) : à la place de la caméra, son dernier message
+  if (!appareil.camera && !appareil.dialogue) {
+    document.getElementById("titre-vue").textContent = "Ce qu'il dit";
+    eteinte.textContent = appareil.connecte
+      ? appareil.mouvement
+      : "Pas connecté. Vérifie qu'il est allumé et sur le Wi-Fi de la salle (voir la notice).";
+    eteinte.classList.toggle("message-appareil", appareil.connecte);
+  }
 
   // Le micro : à la place de la caméra, tout le dialogue depuis le lancement du serveur
   if (appareil.dialogue) {
@@ -363,35 +396,69 @@ function messageCameraEteinte(appareil) {
 
 
 
-// La page principale : une carte par appareil
+// La page principale : en haut l'état de la session, puis les appareils rangés par chapitre
 function afficherListe() {
-  // Tant que le serveur n'est pas connecté : juste le bouton, pas d'appareils
-  document.getElementById("zone-appareils").hidden = !serveurOuvert;
-  remplacerSiChange(document.getElementById("connexion"), serveurOuvert
-    ? '<span class="en-ligne">● serveur connecté</span> · adresse pour les appareils : <b>http://' + adresseServeur + '</b>'
-    : '<button class="bouton-activer" onclick="commande(\'/connecter\')">Connecter le serveur</button>');
+  // 1. La session : le serveur répond-il ? accepte-t-il les appareils (bouton « Connecter le serveur ») ?
+  const pret = serveurJoignable && serveurOuvert;
+  document.getElementById("zone-appareils").hidden = !pret;
+  document.getElementById("session").innerHTML = !serveurJoignable
+    ? '<span class="statut statut-erreur">Serveur arrêté</span>'
+    : serveurOuvert
+      ? '<span class="statut statut-ok">Session ouverte</span><span class="adresse">' + adresseServeur + '</span>'
+      : '<span class="statut statut-attente">Session pas ouverte</span>';
+  remplacerSiChange(document.getElementById("connexion"), pret ? "" : !serveurJoignable
+    ? '<div class="accueil accueil-erreur"><h2>Le serveur ne répond pas</h2>' +
+      '<p>Lance-le depuis le dossier du projet : <code>./lancer-mac.sh</code> (ou <code>lancer-windows.bat</code>). ' +
+      'La page se met à jour toute seule.</p></div>'
+    : '<div class="accueil"><h2>Prêt à démarrer</h2>' +
+      '<p>Clique quand la salle est prête : les appareils pourront alors se connecter et envoyer leur état.</p>' +
+      '<button class="bouton bouton-principal" onclick="commande(\'/connecter\')">Connecter le serveur</button></div>');
+  if (!pret) return;
 
-  const enLigne = APPAREILS.filter(a => a.connecte).length;
-  document.getElementById("resume").textContent = serveurJoignable
-    ? enLigne + " / " + APPAREILS.length + " en ligne"
-    : "⚠ Le serveur ne répond pas : lance ./lancer-mac.sh (ou lancer-windows.bat), puis recharge la page.";
+  // 2. Le résumé : combien d'appareils marchent
+  const enMarche = APPAREILS.filter(a => a.connecte).length;
+  document.getElementById("resume").textContent = enMarche + " / " + APPAREILS.length + " appareils connectés";
 
-  let html = "";
-  let chapitre;
+  // 3. Un bloc par chapitre (dans l'ordre de donnees.js), une carte par appareil
+  const chapitres = [];
   for (const appareil of APPAREILS) {
-    if (appareil.chapitre && appareil.chapitre !== chapitre) {
-      html += "<h2>" + appareil.chapitre + "</h2>";  // titre avant le premier appareil du chapitre
-    }
-    chapitre = appareil.chapitre;
-    html += '<div class="carte">';
-    const lien = appareil.visiteur || appareil.page || "appareil.html?nom=" + encodeURIComponent(appareil.nom);
-    const onglet = appareil.visiteur ? ' target="_blank"' : "";  // la page du visiteur : dans un nouvel onglet
-    html += '<a class="nom" href="' + lien + '"' + onglet + '>' + appareil.nom + ' →</a>';
-    html += '<div class="details">' + etatAppareil(appareil) + '<br><span class="gris">' + appareil.connexion + '</span></div>';
-    html += boutonAppareil(appareil);
-    html += "</div>";
+    const dernier = chapitres[chapitres.length - 1];
+    if (dernier && dernier.nom === appareil.chapitre) dernier.appareils.push(appareil);
+    else chapitres.push({ nom: appareil.chapitre, appareils: [appareil] });
+  }
+  let html = "";
+  for (const chapitre of chapitres) {
+    const ok = chapitre.appareils.filter(a => a.connecte).length;
+    html += '<section class="chapitre"><h2>' + chapitre.nom +
+            '<span class="compte">' + ok + " / " + chapitre.appareils.length + "</span></h2>";
+    for (const appareil of chapitre.appareils) html += carte(appareil);
+    html += "</section>";
   }
   remplacerSiChange(document.getElementById("appareils"), html);  // sinon le menu des caméras se fermerait chaque seconde
+}
+
+
+// Une carte : nom + comment il est relié + ce qu'il fait | état | boutons
+function carte(appareil) {
+  const lien = appareil.visiteur || appareil.page || "appareil.html?nom=" + encodeURIComponent(appareil.nom);
+  const onglet = appareil.visiteur ? ' target="_blank"' : "";  // la page du visiteur : dans un nouvel onglet
+  let detail = echapper(appareil.connexion);
+  if (appareil.connecte && appareil.mouvement) detail += ' · <span class="detail">' + echapper(appareil.mouvement) + "</span>";
+  if (appareil.dialogue && paroles.some(p => p.qui !== "rover")) {
+    const parole = paroles.filter(p => p.qui !== "rover").pop();  // la dernière phrase entendue par le micro
+    detail += '<br>Dernière phrase : <span class="detail">« ' + echapper(parole.texte) + " » → " +
+              echapper(parole.ordre || "pas d'ordre") + "</span>";
+  }
+  if (statut(appareil).classe === "erreur") {
+    const journal = (journaux[appareil.nom] || []).map(ligne => ligne.replace(/^\S+\s+/, ""));  // sans l'heure
+    detail += '<br><span class="raison">' + echapper(journal[journal.length - 2] || "") + "</span>";  // la ligne qui dit pourquoi
+  }
+  return '<div class="carte">' +
+    '<div class="carte-texte"><a class="nom" href="' + lien + '"' + onglet + ">" + echapper(appareil.nom) + "</a>" +
+    '<div class="sous-titre">' + detail + "</div></div>" +
+    '<div class="carte-etat">' + etatAppareil(appareil) + "</div>" +
+    '<div class="carte-actions">' + boutonAppareil(appareil) + "</div>" +
+    "</div>";
 }
 
 
