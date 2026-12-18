@@ -40,9 +40,22 @@ curl -L --fail -C - -o "%MODELE%.part" "https://huggingface.co/LiquidAI/d1-Omni-
 move /y "%MODELE%.part" "%MODELE%" >nul || goto erreur
 :modele_ok
 
+REM Le modèle Whisper (l'IA qui écrit ce qu'on dit au micro) : 4 fichiers, 480 Mo
+set "WHISPER=autre\micro\whisper-small"
+if not exist "%WHISPER%" mkdir "%WHISPER%"
+for %%F in (config.json tokenizer.json vocabulary.txt model.bin) do (
+  if not exist "%WHISPER%\%%F" (
+    echo -^> Téléchargement du modèle IA Whisper : %%F...
+    curl -L --fail -C - -o "%WHISPER%\%%F.part" "https://huggingface.co/Systran/faster-whisper-small/resolve/main/%%F" || goto erreur
+    move /y "%WHISPER%\%%F.part" "%WHISPER%\%%F" >nul || goto erreur
+  )
+)
+
 REM 4. Vérification : on lance les tests de chaque partie
 echo -^> Vérification...
 .venv\Scripts\python autre\rover\test_fingers.py || goto erreur
+.venv\Scripts\python autre\micro\test_micro.py || goto erreur
+.venv\Scripts\python chapitre-1-science\atomes\test_atomes.py || goto erreur
 REM (ajouter ici les tests des prochaines parties)
 
 echo.

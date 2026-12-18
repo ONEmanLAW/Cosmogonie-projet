@@ -152,8 +152,8 @@ new EventSource("/flux?nom=Pinceau").onmessage = evenement => {
 // En haut à droite : le pinceau envoie-t-il bien sa position ?
 setInterval(() => {
   document.getElementById("etat-pinceau").innerHTML = Date.now() - dernierMessage < 1000
-    ? '<span class="en-ligne">● pinceau connecté</span>'
-    : '<span class="hors-ligne">● pinceau pas connecté</span> <span class="gris">(serveur connecté ? pinceau allumé ?)</span>';
+    ? '<span class="statut statut-ok">Connecté</span>'
+    : '<span class="statut statut-arret">Pas connecté</span> <span class="gris">Serveur connecté ? Pinceau allumé ?</span>';
 }, 500);
 
 animer();

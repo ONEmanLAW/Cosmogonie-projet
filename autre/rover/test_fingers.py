@@ -21,6 +21,14 @@ import rover
 rover._seq = 0
 assert rover.packet(0x11, 0x13, 0x0D).hex(" ") == "8d 3a 11 01 13 0d 00 93 d8", rover.packet(0x11, 0x13, 0x0D).hex(" ")
 assert "ab 05" in rover.packet(0x12, 0x16, 0x01, [0x8D]).hex(" ")
+# virage d'un angle précis : cap sur 2 octets (poids fort d'abord), -45° (gauche) = cap 315
+rover._seq = 0
+assert rover.drive_with_heading(0, 315).hex(" ") == "8d 3a 12 01 16 07 00 00 01 3b 00 59 d8", rover.drive_with_heading(0, 315).hex(" ")
+r = rover.Rover.__new__(rover.Rover)  # sans Bluetooth
+r.tourner(-45)
+assert (r.move, r.cap, r.nouveau_virage) == (rover.ROTATION, 315, True), (r.move, r.cap)
+r.tourner(90)
+assert r.cap == 90
 print("ok rover")
 
 # volant : mains à plat = tout droit, main droite plus basse = virage à droite (roue gauche plus rapide)

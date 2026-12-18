@@ -2,25 +2,32 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cosmogonie · Dashboard</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- En haut : le nom, l'état de la session (serveur), et la notice -->
   <header class="entete">
     <h1>Cosmogonie</h1>
-    <span class="gris" id="resume"></span>
-    <a class="lien-notice" href="notice.html">📖 Notice : brancher un ESP32 →</a>
+    <div class="session" id="session"></div>
+    <a class="lien-notice" href="notice.html">Notice : brancher un ESP32</a>
   </header>
 
+  <!-- Avant « Connecter le serveur » (ou serveur arrêté) : un seul message, qui dit quoi faire -->
   <div id="connexion"></div>
 
-  <div id="zone-appareils" hidden>
-    <h2>Appareils</h2>
+  <!-- Après : les appareils, rangés par chapitre -->
+  <main id="zone-appareils" hidden>
+    <p class="resume" id="resume"></p>
     <div id="appareils"></div>
-  </div>
+  </main>
 
-  <h2>Journal du serveur</h2>
-  <pre class="journal" id="journal-serveur"></pre>
+  <!-- Pour dépanner : replié par défaut -->
+  <details class="depannage">
+    <summary>Journal du serveur</summary>
+    <pre class="journal" id="journal-serveur"></pre>
+  </details>
 
   <script src="donnees.js"></script>
   <script src="script.js"></script>

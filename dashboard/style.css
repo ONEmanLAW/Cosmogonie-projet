@@ -1,161 +1,388 @@
-/* ----- Page ----- */
+/* ===== Les couleurs : une couleur = un sens, sur toutes les pages ===== */
+:root {
+  --fond: #0c0c11;          /* la page */
+  --carte: #15151c;         /* les blocs posés dessus */
+  --carte-survol: #1b1b24;
+  --bord: #262630;
+  --texte: #e8e8ee;
+  --doux: #8b8b98;          /* texte secondaire */
+  --tres-doux: #5d5d68;
+
+  --ok: #4cc66a;            /* vert : ça marche */
+  --attente: #e6b23a;       /* orange : ça démarre, ça attend */
+  --erreur: #e5534b;        /* rouge : planté */
+  --arret: #6f6f7a;         /* gris : éteint, c'est normal */
+  --lien: #8ab4ff;          /* bleu : on peut cliquer */
+}
+
+
+/* ===== Page ===== */
 body {
   margin: 0 auto;
-  max-width: 900px;
-  padding: 24px;
-  background: #0b0b10;
-  color: #ddd;
-  font-family: system-ui, sans-serif;
-  font-size: 14px;
+  max-width: 960px;
+  padding: 28px 24px 48px;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 h1 {
-  font-size: 18px;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+}
+
+h2 {
+  margin: 36px 0 10px;
+  font-size: 13px;
   font-weight: 600;
+  color: var(--doux);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+a {
+  color: var(--lien);
+}
+
+code {
+  padding: 1px 5px;
+  background: var(--carte-survol);
+  border-radius: 4px;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.88em;
 }
 
 .gris {
-  color: #777;
+  color: var(--doux);
 }
 
-
-/* ----- Titres de section ----- */
-h2 {
-  margin: 32px 0 8px;
+.sous-titre {
+  color: var(--doux);
   font-size: 13px;
-  font-weight: normal;
-  color: #777;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+}
+
+/* Le contour bleu quand on navigue au clavier (Tab) */
+:focus-visible {
+  outline: 2px solid var(--lien);
+  outline-offset: 2px;
+}
+
+/* Un élément caché par le script reste caché, même s'il a un style display */
+[hidden] {
+  display: none !important;
 }
 
 
-/* ----- Une carte par appareil : nom | état | bouton ----- */
-.carte {
+/* ===== En-tête : Cosmogonie | session | notice ===== */
+.entete {
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding: 16px;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.session {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.adresse {
+  color: var(--doux);
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 13px;
+}
+
+.lien-notice {
+  margin-left: auto;
+  padding: 7px 14px;
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+  color: var(--texte);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.lien-notice:hover {
+  border-color: var(--lien);
+  color: var(--lien);
+}
+
+.retour {
+  color: var(--doux);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.retour:hover {
+  color: var(--lien);
+}
+
+
+/* ===== Avant de commencer : un seul message, qui dit quoi faire ===== */
+.accueil {
+  margin-top: 48px;
+  padding: 32px;
+  background: var(--carte);
+  border: 1px solid var(--bord);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.accueil h2 {
+  margin: 0 0 8px;
+  color: var(--texte);
+  font-size: 20px;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.accueil p {
+  max-width: 520px;
+  margin: 0 auto 20px;
+  color: var(--doux);
+}
+
+.accueil-erreur {
+  border-color: var(--erreur);
+}
+
+
+/* ===== La liste des appareils, par chapitre ===== */
+.resume {
+  margin: 24px 0 0;
+  color: var(--doux);
+}
+
+.chapitre h2 {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* « 1 / 2 » : combien d'appareils du chapitre sont connectés */
+.compte {
+  color: var(--tres-doux);
+  font-weight: normal;
+}
+
+/* Une carte : nom + détails | état | boutons */
+.carte {
+  display: grid;
+  grid-template-columns: 1fr 190px 290px;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
   margin-bottom: 8px;
-  background: #15151c;
-  border: 1px solid #222;
-  border-radius: 6px;
+  background: var(--carte);
+  border: 1px solid var(--bord);
+  border-radius: 10px;
+}
+
+.carte:hover {
+  background: var(--carte-survol);
 }
 
 .carte .nom {
-  width: 160px;
-  font-size: 16px;
+  color: var(--texte);
+  font-size: 17px;
   font-weight: 600;
   text-decoration: none;
 }
 
-.carte .nom:hover {
-  text-decoration: underline;
+.carte .nom::after {
+  content: " →";
+  color: var(--tres-doux);
 }
 
-.carte .details {
-  flex: 1;
-  line-height: 1.6;
+.carte .nom:hover,
+.carte .nom:hover::after {
+  color: var(--lien);
+}
+
+/* Ce que fait l'appareil en ce moment (fermé, étape 1/3, « avance »...) */
+.detail {
+  color: var(--texte);
+}
+
+/* Pourquoi le programme a planté (l'avant-dernière ligne de son journal) */
+.raison {
+  color: var(--erreur);
+}
+
+.carte-actions {
+  display: flex;
+  justify-content: flex-end;
 }
 
 
-/* ----- Couleurs des états ----- */
-.en-ligne   { color: #5c5; }
-.hors-ligne { color: #e55; }
-.attention  { color: #eb3; }
+/* ===== Pastille d'état : ● En marche ===== */
+.statut {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.statut::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.statut-ok      { color: var(--ok); }
+.statut-attente { color: var(--attente); }
+.statut-erreur  { color: var(--erreur); }
+.statut-arret   { color: var(--arret); font-weight: normal; }
 
 
-/* ----- Boutons ----- */
-button {
-  width: 100px; /* même largeur pour tous les boutons */
-  padding: 4px 0;
-  background: #222;
-  color: #ddd;
-  border: 1px solid #444;
-  border-radius: 4px;
+/* ===== Boutons ===== */
+button,
+.bouton {
+  display: inline-block;
+  min-width: 96px;
+  padding: 6px 14px;
+  background: var(--carte-survol);
+  color: var(--texte);
+  border: 1px solid #3a3a46;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:hover,
+.bouton:hover {
+  border-color: var(--doux);
+}
+
+/* Vert : Lancer, Connecter */
+.bouton-activer,
+.bouton-principal {
+  background: #1c4426;
+  border-color: #2f7a40;
+  color: #d4f5dc;
+}
+
+.bouton-activer:hover,
+.bouton-principal:hover {
+  background: #235530;
+  border-color: var(--ok);
+}
+
+.bouton-principal {
+  padding: 10px 22px;
+  font-size: 15px;
+}
+
+/* Rouge : Arrêter */
+.bouton-desactiver {
+  background: #4a1c1c;
+  border-color: #8a3030;
+  color: #fbd5d5;
+}
+
+.bouton-desactiver:hover {
+  background: #5e2222;
+  border-color: var(--erreur);
+}
+
+/* « Ouvrir la page ↗ » : un lien qui ressemble à un bouton */
+.bouton-lien {
+  color: var(--lien);
+  border-color: #34508a;
+}
+
+.bouton-lien:hover {
+  border-color: var(--lien);
+}
+
+/* Choix de la caméra + bouton, côte à côte */
+.commandes {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.champ-camera {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--doux);
+  font-size: 13px;
+}
+
+.choix-camera {
+  max-width: 130px;
+  padding: 5px 6px;
+  background: var(--carte-survol);
+  color: var(--texte);
+  border: 1px solid #3a3a46;
+  border-radius: 8px;
   font: inherit;
   font-size: 13px;
   cursor: pointer;
 }
 
-button:hover {
-  border-color: #888;
-}
 
-/* Bouton rouge : Arrêter */
-.bouton-desactiver {
-  background: #5a1d1d;
-  border-color: #a33;
-  color: #fcc;
-  font-weight: 600;
-}
-
-.bouton-desactiver:hover {
-  background: #7a2525;
-  border-color: #e55;
-}
-
-/* Bouton vert : Lancer */
-.bouton-activer {
-  background: #1d4a26;
-  border-color: #3a3;
-  color: #cfc;
-  font-weight: 600;
-}
-
-.bouton-activer:hover {
-  background: #266133;
-  border-color: #5c5;
-}
-
-
-/* ----- Liens ----- */
-a {
-  color: #8ab4ff;
-}
-
-
-/* ----- Journaux (logs) : texte brut, fond noir, défile ----- */
+/* ===== Journaux (logs) : texte brut, défile ===== */
 .journal {
   height: 250px;
   overflow: auto;
   margin: 0;
-  padding: 10px;
+  padding: 12px;
   background: #000;
-  border: 1px solid #222;
-  border-radius: 4px;
-  color: #aaa;
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+  color: #b4b4be;
+  font-family: ui-monospace, Menlo, monospace;
   font-size: 12px;
+  line-height: 1.55;
   white-space: pre-wrap;
 }
 
+/* Le journal du serveur, replié en bas de la page principale */
+.depannage {
+  margin-top: 40px;
+}
 
-/* ----- Page d'un appareil : tient dans l'écran, sans défiler ----- */
+.depannage summary {
+  margin-bottom: 10px;
+  color: var(--doux);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+
+/* ===== Page d'un appareil : tient dans l'écran, sans défiler ===== */
 .page-appareil {
   box-sizing: border-box;
   max-width: 1400px;
   height: 100vh;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
-/* La ligne du haut : ← Dashboard | Rover | ● en ligne [Arrêter] */
-.entete {
-  display: flex;
-  align-items: center;
-  gap: 24px;
+.page-appareil .entete {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--bord);
 }
 
-.entete h1 {
-  margin: 0;
-}
-
+/* État + boutons, collés à droite */
 .fiche {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-left: auto; /* état + bouton collés à droite */
+  margin-left: auto;
 }
 
 /* Caméra (plus large) à gauche, journal à droite, sur toute la hauteur qui reste */
@@ -174,7 +401,7 @@ a {
 }
 
 .vue-appareil h2 {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
 }
 
 /* Caméra allumée ou éteinte : la même case, qui remplit la place */
@@ -186,16 +413,26 @@ a {
   margin: 0;
   object-fit: contain; /* l'image entière, sans être déformée */
   background: #000;
-  border: 1px solid #222;
-  border-radius: 4px;
+  border: 1px solid var(--bord);
+  border-radius: 8px;
 }
 
 .camera-eteinte {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #666;
+  padding: 24px;
+  color: var(--doux);
   border-style: dashed;
+  text-align: center;
+}
+
+/* Un ESP32 : son dernier message, en grand */
+.camera-eteinte.message-appareil {
+  color: var(--texte);
+  font-size: 28px;
+  font-weight: 600;
+  border-style: solid;
 }
 
 .vue-appareil .journal {
@@ -203,40 +440,151 @@ a {
   height: auto;
 }
 
-/* Petit écran : l'un sous l'autre */
-@media (max-width: 800px) {
-  .page-appareil { height: auto; }
-  .vue-appareil { grid-template-columns: 1fr; }
-  .camera { aspect-ratio: 4 / 3; flex: none; }
-  .vue-appareil .journal { height: 250px; flex: none; }
+
+/* ===== Atomes : caméra | schéma de la molécule | journal ===== */
+.vue-appareil.avec-schema {
+  grid-template-columns: 3fr minmax(260px, 1.3fr) 1.5fr;
 }
 
-/* Un élément caché par le script reste caché, même s'il a un style display */
-[hidden] {
-  display: none !important;
+.schema {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  background: #000;
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+  overflow: auto;
+}
+
+.schema-dessin {
+  width: 100%;
+  flex: none;
+}
+
+.schema-etapes {
+  margin: 0;
+  padding-left: 22px;
+  line-height: 2;
+  color: var(--doux);
+}
+
+.schema-etapes .fait        { color: var(--ok); }
+.schema-etapes .fait::after { content: "  ✓"; }
+.schema-etapes .en-cours    { color: var(--texte); font-weight: 600; }
+
+.schema-message {
+  margin: 0;
+  color: var(--attente);
+}
+
+/* Le grand « réussi » : apparaît d'un coup, en vert */
+.schema-reussi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding: 20px 12px;
+  background: #13361b;
+  border: 2px solid var(--ok);
+  border-radius: 10px;
+  color: #cfc;
+  text-align: center;
+  animation: apparition 0.5s ease-out;
+}
+
+.schema-reussi strong {
+  font-size: 22px;
+  color: #fff;
+}
+
+.schema-reussi-icone {
+  width: 48px;
+  height: 48px;
+  line-height: 48px;
+  border-radius: 50%;
+  background: var(--ok);
+  color: var(--fond);
+  font-size: 28px;
+  font-weight: 700;
+}
+
+@keyframes apparition {
+  from { opacity: 0; transform: scale(0.8); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* La caméra s'entoure de vert quand c'est réussi */
+.camera.camera-reussie {
+  border: 3px solid var(--ok);
 }
 
 
-/* ----- Notice (notice.html) ----- */
+/* ===== Micro : le dialogue, une ligne par phrase ===== */
+.paroles {
+  height: 200px;
+  overflow: auto;
+  padding: 10px 14px;
+  background: #000;
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+  color: var(--doux);
+}
+
+.parole {
+  display: flex;
+  flex-wrap: wrap;  /* phrase longue : l'ordre passe à la ligne au lieu d'écraser la phrase */
+  gap: 4px 12px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-bottom: 1px solid #17171e;
+}
+
+.parole-heure  { color: var(--tres-doux); font-size: 12px; }
+.parole-texte  { color: var(--texte); font-size: 15px; flex: 1 1 250px; }
+.parole-ordre  { color: var(--ok); font-weight: 600; }
+.parole-ordre.stop  { color: var(--erreur); }
+.parole-ordre.aucun { color: var(--doux); font-weight: normal; }
+
+/* Dans le dialogue : ce que fait le rover, en retrait et en bleu */
+.parole-rover .parole-texte { color: #7ab; font-size: 13px; padding-left: 24px; }
+
+.telecharger {
+  margin-left: 10px;
+  font-size: 13px;
+  font-weight: normal;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Sur la page du micro : prend toute la hauteur, à la place de la caméra */
+.paroles-pleine-hauteur {
+  box-sizing: border-box;
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+
+/* ===== Notice (notice.html) ===== */
 .notice {
   max-width: 1000px;
 }
 
+.notice h1 {
+  margin-top: 20px;
+}
+
 .notice .sous-titre {
   margin: 4px 0 0;
-  color: #888;
+  font-size: 15px;
 }
 
 .notice h2 {
   margin-top: 40px;
-}
-
-.notice code {
-  padding: 1px 5px;
-  background: #1b1b24;
-  border-radius: 3px;
-  font-family: ui-monospace, Menlo, monospace;
-  font-size: 12.5px;
 }
 
 /* Une carte par salle */
@@ -248,13 +596,13 @@ a {
 
 .salle {
   padding: 16px;
-  background: #15151c;
-  border: 1px solid #222;
-  border-radius: 8px;
+  background: var(--carte);
+  border: 1px solid var(--bord);
+  border-radius: 10px;
 }
 
 .salle .chapitre {
-  color: #777;
+  color: var(--doux);
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -274,7 +622,7 @@ a {
 }
 
 .salle dt {
-  color: #777;
+  color: var(--doux);
 }
 
 .salle dd {
@@ -283,7 +631,7 @@ a {
 }
 
 .a-remplir {
-  color: #eb3;
+  color: var(--attente);
   font-style: italic;
 }
 
@@ -313,7 +661,7 @@ a {
   align-items: center;
   justify-content: center;
   background: #1d2a44;
-  color: #8ab4ff;
+  color: var(--lien);
   border-radius: 50%;
   font-size: 12px;
   font-weight: 600;
@@ -326,8 +674,8 @@ a {
 /* Un bloc de code présenté comme un fichier : nom + bouton Copier */
 .fichier {
   margin-bottom: 16px;
-  border: 1px solid #222;
-  border-radius: 8px;
+  border: 1px solid var(--bord);
+  border-radius: 10px;
   overflow: hidden;
 }
 
@@ -336,8 +684,8 @@ a {
   align-items: center;
   gap: 12px;
   padding: 8px 12px;
-  background: #15151c;
-  border-bottom: 1px solid #222;
+  background: var(--carte);
+  border-bottom: 1px solid var(--bord);
 }
 
 .fichier-entete b {
@@ -346,7 +694,7 @@ a {
 
 .fichier-entete span {
   flex: 1;
-  color: #777;
+  color: var(--doux);
 }
 
 .fichier pre {
@@ -362,14 +710,14 @@ a {
 .problemes {
   display: grid;
   grid-template-columns: minmax(200px, 1fr) 2fr;
-  border: 1px solid #222;
-  border-radius: 8px;
+  border: 1px solid var(--bord);
+  border-radius: 10px;
   overflow: hidden;
 }
 
 .problemes > div {
   padding: 10px 14px;
-  border-top: 1px solid #222;
+  border-top: 1px solid var(--bord);
   line-height: 1.5;
 }
 
@@ -378,37 +726,14 @@ a {
 }
 
 .problemes .message {
-  background: #15151c;
-  color: #eb3;
+  background: var(--carte);
+  color: var(--attente);
   font-family: ui-monospace, Menlo, monospace;
   font-size: 12.5px;
 }
 
-/* Lien vers la notice, en haut à droite du dashboard */
-.lien-notice {
-  margin-left: auto;
-  padding: 8px 14px;
-  background: #1d2a44;
-  border: 1px solid #34508a;
-  border-radius: 6px;
-  color: #cfe0ff;
-  font-weight: 600;
-  text-decoration: none;
-}
 
-.lien-notice:hover {
-  background: #26375a;
-  border-color: #8ab4ff;
-}
-
-/* Bouton « Connecter le serveur » : sur une ligne, même hauteur que la notice */
-#connexion button {
-  width: auto;
-  padding: 8px 14px;
-}
-
-
-/* ----- Tableau du pinceau (pinceau.html) ----- */
+/* ===== Tableau du pinceau (pinceau.html) ===== */
 .page-pinceau {
   max-width: 840px;
 }
@@ -422,13 +747,13 @@ a {
   display: block;
   width: 100%;
   background: #000;
-  border: 1px solid #222;
-  border-radius: 8px;
+  border: 1px solid var(--bord);
+  border-radius: 10px;
 }
 
 .progression {
   margin-top: 12px;
-  color: #aaa;
+  color: var(--doux);
 }
 
 /* Le message de fin, par-dessus le tableau */
@@ -441,17 +766,26 @@ a {
   justify-content: center;
   gap: 16px;
   background: rgba(0, 0, 0, 0.35); /* assez léger pour voir la lettre dorée derrière */
-  border-radius: 8px;
+  border-radius: 10px;
 }
 
 .bravo p {
   margin: 0;
-  color: #5c5;
+  color: var(--ok);
   font-size: 44px;
   font-weight: 700;
 }
 
-.bouton-recalibrer {
-  width: auto;
-  padding: 6px 12px;
+
+/* ===== Petit écran : tout l'un sous l'autre ===== */
+@media (max-width: 800px) {
+  .carte { grid-template-columns: 1fr; gap: 10px; }
+  .carte-actions { justify-content: flex-start; }
+  .lien-notice { margin-left: 0; }
+  .page-appareil { height: auto; }
+  .fiche { margin-left: 0; flex-wrap: wrap; }
+  .vue-appareil, .vue-appareil.avec-schema { grid-template-columns: 1fr; }
+  .schema { flex: none; }
+  .camera { aspect-ratio: 4 / 3; flex: none; }
+  .vue-appareil .journal, .paroles-pleine-hauteur { height: 250px; flex: none; }
 }
